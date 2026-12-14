@@ -1,0 +1,32 @@
+; Engine configuration file.
+; MINOU playable prototype and Genesis smoke scene.
+config_version=5
+
+[application]
+
+config/name="MINOU"
+config/icon="res://brand/sapphire_icon.svg"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.03137, 0.05098, 0.09804, 1)
+run/main_scene="res://scenes/journey.tscn"
+run/main_scene.genesis_smoke="res://scenes/genesis_smoke.tscn"
+
+[display]
+
+window/size/viewport_width=365
+window/size/viewport_height=650
+window/handheld/orientation=1
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+renderer/rendering_method.web="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.031, 0.051, 0.098, 1)

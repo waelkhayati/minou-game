@@ -1,0 +1,123 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/identity_menu.gd" id="1"]
+[ext_resource type="Shader" path="res://shaders/identity_sky.gdshader" id="2"]
+[ext_resource type="Shader" path="res://shaders/living_wordmark.gdshader" id="3"]
+[ext_resource type="Texture2D" path="res://brand/sapphire_letters.png" id="4"]
+[ext_resource type="Texture2D" path="res://brand/sapphire_foreground.svg" id="5"]
+
+[ext_resource type="Texture2D" path="res://brand/astral_observatory.png" id="6"]
+[ext_resource type="Script" path="res://scripts/astral_rule.gd" id="7"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("2")
+shader_parameter/observatory = ExtResource("6")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_o"]
+shader = ExtResource("3")
+
+[node name="Identity" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="IdentitySky" type="ColorRect" parent="."]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_sky")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Letters" type="TextureRect" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+texture = ExtResource("4")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StaticO" type="TextureRect" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+texture = ExtResource("5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LivingO" type="ColorRect" parent="."]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_o")
+mouse_filter = 2
+
+[node name="Tagline" type="Label" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_type_variation = &"AstralHeading"
+theme_override_colors/font_color = Color(0.96, 0.86, 0.73, 1)
+theme_override_font_sizes/font_size = 17
+text = "Find harmony in infinity"
+horizontal_alignment = 1
+
+[node name="HomeRule" type="Control" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+script = ExtResource("7")
+
+[node name="MenuActions" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_constants/separation = 13
+
+[node name="Begin" type="Button" parent="MenuActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 48)
+layout_mode = 2
+theme_type_variation = &"AstralPrimary"
+theme_override_font_sizes/font_size = 18
+disabled = true
+text = "Begin journey"
+
+[node name="LibraryNavigation" type="HBoxContainer" parent="MenuActions"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MyUniverses" type="Button" parent="MenuActions/LibraryNavigation"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+text = "My universes"
+
+[node name="MyJourney" type="Button" parent="MenuActions/LibraryNavigation"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+text = "My journey"
+
+[node name="MenuNavigation" type="HBoxContainer" parent="MenuActions"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HowToPlay" type="Button" parent="MenuActions/MenuNavigation"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+text = "How to play"
+
+[node name="Settings" type="Button" parent="MenuActions/MenuNavigation"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+disabled = true
+text = "Settings"

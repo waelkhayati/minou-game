@@ -1,0 +1,394 @@
+[gd_resource type="Theme" load_steps=23 format=3]
+
+[ext_resource type="FontFile" path="res://brand/NotoSerif-Regular.ttf" id="display"]
+
+[ext_resource type="Texture2D" path="res://brand/astral_frames.svg" id="frames"]
+
+[sub_resource type="StyleBoxTexture" id="card"]
+texture = ExtResource("frames")
+region_rect = Rect2(0, 0, 64, 64)
+texture_margin_left = 18.0
+content_margin_left = 22.0
+texture_margin_top = 18.0
+content_margin_top = 22.0
+texture_margin_right = 18.0
+content_margin_right = 22.0
+texture_margin_bottom = 18.0
+content_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxTexture" id="button"]
+texture = ExtResource("frames")
+region_rect = Rect2(64, 0, 64, 64)
+texture_margin_left = 13.0
+content_margin_left = 12.0
+texture_margin_top = 13.0
+content_margin_top = 8.0
+texture_margin_right = 13.0
+content_margin_right = 12.0
+texture_margin_bottom = 13.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="hover"]
+texture = ExtResource("frames")
+region_rect = Rect2(128, 0, 64, 64)
+texture_margin_left = 13.0
+content_margin_left = 12.0
+texture_margin_top = 13.0
+content_margin_top = 8.0
+texture_margin_right = 13.0
+content_margin_right = 12.0
+texture_margin_bottom = 13.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="pressed"]
+texture = ExtResource("frames")
+region_rect = Rect2(192, 0, 64, 64)
+texture_margin_left = 13.0
+content_margin_left = 12.0
+texture_margin_top = 13.0
+content_margin_top = 8.0
+texture_margin_right = 13.0
+content_margin_right = 12.0
+texture_margin_bottom = 13.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="disabled"]
+texture = ExtResource("frames")
+region_rect = Rect2(0, 64, 64, 64)
+texture_margin_left = 13.0
+content_margin_left = 12.0
+texture_margin_top = 13.0
+content_margin_top = 8.0
+texture_margin_right = 13.0
+content_margin_right = 12.0
+texture_margin_bottom = 13.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="primary"]
+texture = ExtResource("frames")
+region_rect = Rect2(64, 64, 64, 64)
+texture_margin_left = 15.0
+content_margin_left = 12.0
+texture_margin_top = 15.0
+content_margin_top = 8.0
+texture_margin_right = 15.0
+content_margin_right = 12.0
+texture_margin_bottom = 15.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="primary_hover"]
+texture = ExtResource("frames")
+region_rect = Rect2(128, 64, 64, 64)
+texture_margin_left = 15.0
+content_margin_left = 12.0
+texture_margin_top = 15.0
+content_margin_top = 8.0
+texture_margin_right = 15.0
+content_margin_right = 12.0
+texture_margin_bottom = 15.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="dialog"]
+texture = ExtResource("frames")
+region_rect = Rect2(192, 64, 64, 64)
+texture_margin_left = 17.0
+content_margin_left = 16.0
+texture_margin_top = 17.0
+content_margin_top = 14.0
+texture_margin_right = 17.0
+content_margin_right = 16.0
+texture_margin_bottom = 17.0
+content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="field"]
+texture = ExtResource("frames")
+region_rect = Rect2(0, 128, 64, 64)
+texture_margin_left = 12.0
+content_margin_left = 11.0
+texture_margin_top = 12.0
+content_margin_top = 8.0
+texture_margin_right = 12.0
+content_margin_right = 11.0
+texture_margin_bottom = 12.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="focus"]
+texture = ExtResource("frames")
+region_rect = Rect2(64, 128, 64, 64)
+texture_margin_left = 14.0
+content_margin_left = 0.0
+texture_margin_top = 14.0
+content_margin_top = 0.0
+texture_margin_right = 14.0
+content_margin_right = 0.0
+texture_margin_bottom = 14.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxTexture" id="mission"]
+texture = ExtResource("frames")
+region_rect = Rect2(128, 128, 64, 64)
+texture_margin_left = 13.0
+content_margin_left = 12.0
+texture_margin_top = 13.0
+content_margin_top = 5.0
+texture_margin_right = 13.0
+content_margin_right = 12.0
+texture_margin_bottom = 13.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="achievement"]
+texture = ExtResource("frames")
+region_rect = Rect2(192, 128, 64, 64)
+texture_margin_left = 14.0
+content_margin_left = 16.0
+texture_margin_top = 14.0
+content_margin_top = 5.0
+texture_margin_right = 14.0
+content_margin_right = 16.0
+texture_margin_bottom = 14.0
+content_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxFlat" id="gold_button"]
+bg_color = Color(0.78, 0.49, 0.23, 1)
+border_color = Color(1, 0.87, 0.61, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0.10, 0.06, 0.08, 0.9)
+shadow_size = 3
+shadow_offset = Vector2(0, 3)
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="gold_button_hover"]
+bg_color = Color(0.88, 0.59, 0.29, 1)
+border_color = Color(1, 0.92, 0.72, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0.10, 0.06, 0.08, 0.9)
+shadow_size = 3
+shadow_offset = Vector2(0, 3)
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="gold_button_pressed"]
+bg_color = Color(0.62, 0.36, 0.16, 1)
+border_color = Color(0.94, 0.76, 0.47, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="danger_button"]
+bg_color = Color(0.66, 0.18, 0.27, 1)
+border_color = Color(1, 0.62, 0.57, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0.10, 0.04, 0.08, 0.9)
+shadow_size = 3
+shadow_offset = Vector2(0, 3)
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="danger_button_hover"]
+bg_color = Color(0.79, 0.25, 0.34, 1)
+border_color = Color(1, 0.74, 0.65, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+shadow_color = Color(0.10, 0.04, 0.08, 0.9)
+shadow_size = 3
+shadow_offset = Vector2(0, 3)
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="danger_button_pressed"]
+bg_color = Color(0.52, 0.12, 0.21, 1)
+border_color = Color(0.90, 0.47, 0.43, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="track"]
+bg_color = Color(0.07, 0.047, 0.118, 1)
+border_color = Color(0.34, 0.28, 0.29, 1)
+border_width_left = 1
+content_margin_left = 4.0
+border_width_top = 1
+content_margin_top = 3.0
+border_width_right = 1
+content_margin_right = 4.0
+border_width_bottom = 1
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxFlat" id="thumb"]
+bg_color = Color(0.54, 0.41, 0.29, 1)
+border_color = Color(0.63, 0.49, 0.33, 1)
+border_width_left = 1
+content_margin_left = 4.0
+border_width_top = 1
+content_margin_top = 3.0
+border_width_right = 1
+content_margin_right = 4.0
+border_width_bottom = 1
+content_margin_bottom = 3.0
+
+[resource]
+default_font_size = 16
+Label/colors/font_color = Color(0.94, 0.91, 0.94, 1)
+AstralHeading/base_type = &"Label"
+AstralHeading/fonts/font = ExtResource("display")
+AstralHeading/colors/font_color = Color(1, 0.916, 0.771, 1)
+AcceptDialog/constants/buttons_separation = 10
+AcceptDialog/styles/panel = SubResource("dialog")
+CheckBox/constants/h_separation = 8
+OptionButton/constants/arrow_margin = 10
+PopupMenu/constants/item_start_padding = 10
+PopupMenu/constants/item_end_padding = 10
+PopupMenu/constants/v_separation = 20
+PopupMenu/styles/panel = SubResource("dialog")
+PopupMenu/styles/hover = SubResource("hover")
+PanelContainer/styles/panel = SubResource("card")
+AstralMission/base_type = &"PanelContainer"
+AstralMission/styles/panel = SubResource("mission")
+AstralAchievement/base_type = &"PanelContainer"
+AstralAchievement/styles/panel = SubResource("achievement")
+AstralGold/base_type = &"Button"
+AstralGold/colors/font_color = Color(0.16, 0.09, 0.035, 1)
+AstralGold/colors/font_hover_color = Color(0.16, 0.09, 0.035, 1)
+AstralGold/colors/font_pressed_color = Color(0.16, 0.09, 0.035, 1)
+AstralGold/colors/font_focus_color = Color(0.16, 0.09, 0.035, 1)
+AstralGold/fonts/font = ExtResource("display")
+AstralGold/styles/normal = SubResource("gold_button")
+AstralGold/styles/hover = SubResource("gold_button_hover")
+AstralGold/styles/pressed = SubResource("gold_button_pressed")
+AstralGold/styles/focus = SubResource("focus")
+AstralDanger/base_type = &"Button"
+AstralDanger/colors/font_color = Color(1, 0.91, 0.87, 1)
+AstralDanger/colors/font_hover_color = Color(1, 0.95, 0.91, 1)
+AstralDanger/colors/font_pressed_color = Color(1, 0.85, 0.81, 1)
+AstralDanger/colors/font_focus_color = Color(1, 0.91, 0.87, 1)
+AstralDanger/fonts/font = ExtResource("display")
+AstralDanger/styles/normal = SubResource("danger_button")
+AstralDanger/styles/hover = SubResource("danger_button_hover")
+AstralDanger/styles/pressed = SubResource("danger_button_pressed")
+AstralDanger/styles/focus = SubResource("focus")
+AstralDiagram/base_type = &"PanelContainer"
+AstralDiagram/styles/panel = SubResource("mission")
+LineEdit/styles/normal = SubResource("field")
+HSlider/styles/slider = SubResource("track")
+HSlider/styles/grabber_area = SubResource("thumb")
+VScrollBar/styles/scroll = SubResource("track")
+VScrollBar/styles/grabber = SubResource("thumb")
+VScrollBar/styles/grabber_highlight = SubResource("thumb")
+VScrollBar/styles/grabber_pressed = SubResource("thumb")
+RichTextLabel/colors/default_color = Color(0.94, 0.91, 0.94, 1)
+Button/colors/font_color = Color(1, 0.914, 0.77, 1)
+Button/colors/font_hover_color = Color(1, 0.914, 0.77, 1)
+Button/colors/font_pressed_color = Color(1, 0.914, 0.77, 1)
+Button/colors/font_focus_color = Color(1, 0.914, 0.77, 1)
+Button/colors/font_disabled_color = Color(0.61, 0.57, 0.66, 1)
+Button/fonts/font = ExtResource("display")
+Button/styles/normal = SubResource("button")
+Button/styles/hover = SubResource("hover")
+Button/styles/pressed = SubResource("pressed")
+Button/styles/disabled = SubResource("disabled")
+Button/styles/focus = SubResource("focus")
+OptionButton/colors/font_color = Color(1, 0.914, 0.77, 1)
+OptionButton/colors/font_hover_color = Color(1, 0.914, 0.77, 1)
+OptionButton/colors/font_pressed_color = Color(1, 0.914, 0.77, 1)
+OptionButton/colors/font_focus_color = Color(1, 0.914, 0.77, 1)
+OptionButton/colors/font_disabled_color = Color(0.61, 0.57, 0.66, 1)
+OptionButton/fonts/font = ExtResource("display")
+OptionButton/styles/normal = SubResource("button")
+OptionButton/styles/hover = SubResource("hover")
+OptionButton/styles/pressed = SubResource("pressed")
+OptionButton/styles/disabled = SubResource("disabled")
+OptionButton/styles/focus = SubResource("focus")
+DialogAction/base_type = &"Button"
+DialogAction/colors/font_color = Color(1, 0.914, 0.77, 1)
+DialogAction/colors/font_hover_color = Color(1, 0.914, 0.77, 1)
+DialogAction/colors/font_pressed_color = Color(1, 0.914, 0.77, 1)
+DialogAction/colors/font_focus_color = Color(1, 0.914, 0.77, 1)
+DialogAction/colors/font_disabled_color = Color(0.61, 0.57, 0.66, 1)
+DialogAction/styles/normal = SubResource("button")
+DialogAction/styles/hover = SubResource("hover")
+DialogAction/styles/pressed = SubResource("pressed")
+DialogAction/styles/disabled = SubResource("disabled")
+DialogAction/styles/focus = SubResource("focus")
+AstralPrimary/base_type = &"Button"
+AstralPrimary/colors/font_color = Color(1, 0.914, 0.77, 1)
+AstralPrimary/colors/font_hover_color = Color(1, 0.914, 0.77, 1)
+AstralPrimary/colors/font_pressed_color = Color(1, 0.914, 0.77, 1)
+AstralPrimary/colors/font_focus_color = Color(1, 0.914, 0.77, 1)
+AstralPrimary/colors/font_disabled_color = Color(0.61, 0.57, 0.66, 1)
+AstralPrimary/styles/normal = SubResource("primary")
+AstralPrimary/styles/hover = SubResource("primary_hover")
+AstralPrimary/styles/pressed = SubResource("pressed")
+AstralPrimary/styles/disabled = SubResource("disabled")
+AstralPrimary/styles/focus = SubResource("focus")
+CheckButton/colors/font_color = Color(1, 0.914, 0.77, 1)
+CheckButton/colors/font_hover_color = Color(1, 0.914, 0.77, 1)
+CheckButton/colors/font_pressed_color = Color(1, 0.914, 0.77, 1)
+CheckButton/colors/font_focus_color = Color(1, 0.914, 0.77, 1)
+CheckButton/colors/font_disabled_color = Color(0.61, 0.57, 0.66, 1)
+CheckButton/fonts/font = ExtResource("display")
+CheckButton/styles/normal = SubResource("button")
+CheckButton/styles/hover = SubResource("hover")
+CheckButton/styles/pressed = SubResource("pressed")
+CheckButton/styles/disabled = SubResource("disabled")
+CheckButton/styles/focus = SubResource("focus")
+GuideHeading/base_type = &"Label"
+GuideHeading/fonts/font = ExtResource("display")
+GuideHeading/font_sizes/font_size = 19
+GuideHeading/colors/font_color = Color(1, 0.916, 0.771, 1)
+GuideBody/base_type = &"Label"
+GuideBody/font_sizes/font_size = 16
+GuideBody/colors/font_color = Color(0.79, 0.75, 0.86, 1)

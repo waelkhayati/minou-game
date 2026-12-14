@@ -1,0 +1,13 @@
+# Verified baseline for Sprint 0 Genesis (2026-12-10).
+godot=4.7.2-stable
+godot_cpp=10.0.0-stable
+godot_cpp_commit=507ed9d840c01a3c5b2a39af8bb4000bfac30bf5
+gdextension_api=4.7
+python=3.13.14
+scons=4.9.1
+windows_compiler=llvm-mingw-23.1.7-ucrt-x86_64
+android_java=17
+android_platform=35
+android_build_tools=35.0.1
+android_ndk=28.1.13356709
+android_cmake=3.10.2.4988404
