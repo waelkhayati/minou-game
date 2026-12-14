@@ -17,7 +17,7 @@ Open **My journey** to see the next goal, achievements, rank, and personal bests
 
 ## Genesis verification
 
-Tool versions are recorded in [toolchain.lock](toolchain.lock). See [Sprint 0 results](docs/10-sprint-0.md) and the [test record](tests/README.md) for commands and validation evidence.
+Tool versions are recorded in [toolchain.lock](toolchain.lock). See [Sprint 0 results](docs/10-sprint-0.md) for the engineering baseline.
 
 Build the Windows extension from PowerShell after adding the LLVM-MinGW `bin` directory to `PATH`:
 

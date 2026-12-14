@@ -8,6 +8,12 @@ project/bin/linux/
 project/bin/macos/
 /references/
 .sconsign.dblite
+.vscode/
+AGENTS.md
+START_CODEX.md
+tests/README.md
+*.log
+*.apk
 *.dll
 *.so
 *.dylib
