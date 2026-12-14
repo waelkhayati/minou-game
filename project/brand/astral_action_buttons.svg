@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="128" viewBox="0 0 192 128">
+  <g transform="translate(0 0)">
+    <path d="M10 1H54L63 10V54L54 63H10L1 54V10Z" fill="#b78a3d" stroke="#e6bc7b" stroke-width="1.1"/>
+    <path d="M3 12V10L10 3H12" fill="none" stroke="#ffe4b0" opacity=".72" stroke-width=".9"/>
+    <g transform="translate(64 0) scale(-1 1)">
+      <path d="M3 12V10L10 3H12" fill="none" stroke="#ffe4b0" opacity=".72" stroke-width=".9"/>
+    </g>
+    <g transform="translate(0 64) scale(1 -1)">
+      <path d="M3 12V10L10 3H12" fill="none" stroke="#ffe4b0" opacity=".72" stroke-width=".9"/>
+    </g>
+    <g transform="translate(64 64) scale(-1 -1)">
+      <path d="M3 12V10L10 3H12" fill="none" stroke="#ffe4b0" opacity=".72" stroke-width=".9"/>
+    </g>
+  </g>
+  <g transform="translate(64 0)">
+    <path d="M10 1H54L63 10V54L54 63H10L1 54V10Z" fill="#d0a451" stroke="#f6d39a" stroke-width="1.1"/>
+    <path d="M3 12V10L10 3H12" fill="none" stroke="#fff1ca" opacity=".72" stroke-width=".9"/>
+    <g transform="translate(64 0) scale(-1 1)">
+      <path d="M3 12V10L10 3H12" fill="none" stroke="#fff1ca" opacity=".72" stroke-width=".9"/>
+    </g>
+    <g transform="translate(0 64) scale(1 -1)">
+      <path d="M3 12V10L10 3H12" fill="none" stroke="#fff1ca" opacity=".72" stroke-width=".9"/>
+    </g>
+    <g transform="translate(64 64) scale(-1 -1)">
+      <path d="M3 12V10L10 3H12" fill="none" stroke="#fff1ca" opacity=".72" stroke-width=".9"/>
+    </g>
+  </g>
+  <g transform="translate(128 0)">
+    <path d="M10 1H54L63 10V54L54 63H10L1 54V10Z" fill="#936b2e" stroke="#e2b975" stroke-width="1.1"/>
+    <path d="M3 12V10L10 3H12" fill="none" stroke="#efcd98" opacity=".72" stroke-width=".9"/>
+    <g transform="translate(64 0) scale(-1 1)">
+      <path d="M3 12V10L10 3H12" fill="none" stroke="#efcd98" opacity=".72" stroke-width=".9"/>
+    </g>
+    <g transform="translate(0 64) scale(1 -1)">
+      <path d="M3 12V10L10 3H12" fill="none" stroke="#efcd98" opacity=".72" stroke-width=".9"/>
+    </g>
+    <g transform="translate(64 64) scale(-1 -1)">
+      <path d="M3 12V10L10 3H12" fill="none" stroke="#efcd98" opacity=".72" stroke-width=".9"/>
+    </g>
+  </g>
+  <g transform="translate(0 64)">
+    <path d="M10 1H54L63 10V54L54 63H10L1 54V10Z" fill="#a43841" stroke="#f0a0a0" stroke-width="1.1"/>
+    <path d="M3 12V10L10 3H12" fill="none" stroke="#ffd0c7" opacity=".72" stroke-width=".9"/>
+    <g transform="translate(64 0) scale(-1 1)">
+      <path d="M3 12V10L10 3H12" fill="none" stroke="#ffd0c7" opacity=".72" stroke-width=".9"/>
+    </g>
+    <g transform="translate(0 64) scale(1 -1)">
+      <path d="M3 12V10L10 3H12" fill="none" stroke="#ffd0c7" opacity=".72" stroke-width=".9"/>
+    </g>
+    <g transform="translate(64 64) scale(-1 -1)">
+      <path d="M3 12V10L10 3H12" fill="none" stroke="#ffd0c7" opacity=".72" stroke-width=".9"/>
+    </g>
+  </g>
+  <g transform="translate(64 64)">
+    <path d="M10 1H54L63 10V54L54 63H10L1 54V10Z" fill="#bf4b54" stroke="#ffc0b7" stroke-width="1.1"/>
+    <path d="M3 12V10L10 3H12" fill="none" stroke="#ffe3d9" opacity=".72" stroke-width=".9"/>
+    <g transform="translate(64 0) scale(-1 1)">
+      <path d="M3 12V10L10 3H12" fill="none" stroke="#ffe3d9" opacity=".72" stroke-width=".9"/>
+    </g>
+    <g transform="translate(0 64) scale(1 -1)">
+      <path d="M3 12V10L10 3H12" fill="none" stroke="#ffe3d9" opacity=".72" stroke-width=".9"/>
+    </g>
+    <g transform="translate(64 64) scale(-1 -1)">
+      <path d="M3 12V10L10 3H12" fill="none" stroke="#ffe3d9" opacity=".72" stroke-width=".9"/>
+    </g>
+  </g>
+  <g transform="translate(128 64)">
+    <path d="M10 1H54L63 10V54L54 63H10L1 54V10Z" fill="#822933" stroke="#d98288" stroke-width="1.1"/>
+    <path d="M3 12V10L10 3H12" fill="none" stroke="#f2b1a9" opacity=".72" stroke-width=".9"/>
+    <g transform="translate(64 0) scale(-1 1)">
+      <path d="M3 12V10L10 3H12" fill="none" stroke="#f2b1a9" opacity=".72" stroke-width=".9"/>
+    </g>
+    <g transform="translate(0 64) scale(1 -1)">
+      <path d="M3 12V10L10 3H12" fill="none" stroke="#f2b1a9" opacity=".72" stroke-width=".9"/>
+    </g>
+    <g transform="translate(64 64) scale(-1 -1)">
+      <path d="M3 12V10L10 3H12" fill="none" stroke="#f2b1a9" opacity=".72" stroke-width=".9"/>
+    </g>
+  </g>
+</svg>

@@ -329,7 +329,7 @@ godot --headless --path project --script res://tests/test_discovery.gd
 
 ### Gallery actions, tutorial replay, and home vignette
 
-- Save and Delete now use distinct full-fill gold and red button treatments with hover and pressed styles. Replay tutorial is a full-width action at the bottom of How to play; finishing or leaving the replay returns to the guide and preserves its prior home/setup context.
+- Save and Delete use gold and red color treatments on the original Astral button frame. Replay tutorial is a full-width action at the bottom of How to play; finishing or leaving the replay returns to the guide and preserves its prior home/setup context.
 - The home vignette now has a stronger radial falloff blended toward Deep Space. The current Mobile/Vulkan capture was inspected to confirm the dramatic edge shading still belongs to the existing observatory palette.
 - Godot 4.7.2 `test_universe_gallery.gd` passed on Mobile/Vulkan, including name save, favorite persistence, framed artwork, and confirmed deletion; the rendered capture showed gold Save and red Delete.
 - `test_discovery.gd` passed headlessly for tutorial replay, guide return, preservation of the underlying journey and setup hint, and the existing discovery stages. `test_ui_feedback.gd` passed headlessly; Godot reported three ObjectDB instances at shutdown.

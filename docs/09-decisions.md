@@ -6,7 +6,7 @@
 - The owner found the first serif wordmark too plain and then rejected the hand-drawn vector result. Use a generated high-resolution raster of the OFL-licensed Cinzel Roman display face with restrained bronze extrusion, warm-gold highlights, and small glints, guided by the supplied sculpted Roman-letter reference. Keep the existing living blue O and the button serif typography.
 - The owner requested a home-screen vignette blended into the background. Add a soft radial edge falloff that transitions the observatory art into deep indigo instead of applying a black overlay.
 - The owner requested a perfectly circular timer. Replace the 12-sided rail and progress polyline with a smooth circular arc and the documented 48 evenly spaced ticks; preserve the existing countdown, urgency color, and timer behavior.
-- The owner requested full gold for Save, red for Delete, a full-width Replay tutorial action on How to play, and a more dramatic home vignette. Style Save/Delete with distinct accessible interaction states, return to How to play after a replay, and strengthen the vignette by blending more deeply into Deep Space rather than black.
+- The owner requested gold for Save, red for Delete, a full-width Replay tutorial action on How to play, and a more dramatic home vignette. Preserve the existing button frame art and change only its color; return to How to play after a replay and strengthen the vignette by blending more deeply into Deep Space rather than black.
 - Keep reference media outside the published repository until its usage rights are cleared; ignore the local references folder and generated SCons cache.
 - Validate the timer geometry and wordmark/button styling in the focused intro/timer and UI tests.
 

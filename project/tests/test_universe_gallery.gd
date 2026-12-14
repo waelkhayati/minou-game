@@ -43,9 +43,32 @@ func _run() -> void:
 	_check(artwork.get_parent() is PanelContainer
 		and artwork.get_parent().theme_type_variation == &"AstralAchievement",
 		"universe detail artwork sits in the themed astral frame")
-	_check(gallery.get_node("%SaveName").theme_type_variation == &"AstralGold"
-		and gallery.get_node("%RemoveUniverse").theme_type_variation == &"AstralDanger",
-		"save is full gold and delete is red")
+	var save_button: Button = gallery.get_node("%SaveName") as Button
+	var delete_button: Button = gallery.get_node("%RemoveUniverse") as Button
+	var default_theme: Theme = screen.theme
+	for state in ["normal", "hover", "pressed"]:
+		var default_frame: StyleBoxTexture = default_theme.get_stylebox(state, "Button") as StyleBoxTexture
+		var save_frame: StyleBoxTexture = save_button.get_theme_stylebox(state) as StyleBoxTexture
+		var delete_frame: StyleBoxTexture = delete_button.get_theme_stylebox(state) as StyleBoxTexture
+		_check(default_frame != null and save_frame != null and delete_frame != null
+			and save_frame.region_rect.size == default_frame.region_rect.size
+			and delete_frame.region_rect.size == default_frame.region_rect.size
+			and is_equal_approx(save_frame.texture_margin_left, default_frame.texture_margin_left)
+			and is_equal_approx(save_frame.texture_margin_top, default_frame.texture_margin_top)
+			and is_equal_approx(save_frame.texture_margin_right, default_frame.texture_margin_right)
+			and is_equal_approx(save_frame.texture_margin_bottom, default_frame.texture_margin_bottom)
+			and is_equal_approx(delete_frame.texture_margin_left, default_frame.texture_margin_left)
+			and is_equal_approx(delete_frame.texture_margin_top, default_frame.texture_margin_top)
+			and is_equal_approx(delete_frame.texture_margin_right, default_frame.texture_margin_right)
+			and is_equal_approx(delete_frame.texture_margin_bottom, default_frame.texture_margin_bottom),
+			"%s Save/Delete retain the original button frame" % state)
+	_check(save_button.theme_type_variation == &"AstralGold"
+		and delete_button.theme_type_variation == &"AstralDanger"
+		and save_button.get_theme_color("font_color") == Color(1, 0.914, 0.77, 1),
+		"Save and Delete use color-only button variations")
+	var colored_button_svg: String = FileAccess.get_file_as_string("res://brand/astral_action_buttons.svg")
+	_check(colored_button_svg.contains("M10 1H54L63 10V54L54 63H10L1 54V10Z"),
+		"colored buttons retain the original octagonal silhouette")
 	_check(favorite_button.get_class() == "Button"
 		and favorite_button.get_parent() == gallery.get_node("%ArtworkFrame")
 		and not favorite_star.get("favorite"),
@@ -55,6 +78,7 @@ func _run() -> void:
 		quit(1)
 		return
 	gallery.get_node("%UniverseName").text = "Sapphire Test"
+	await _frame("detail-actions")
 	gallery.get_node("%SaveName").pressed.emit()
 	favorite_button.pressed.emit()
 	var saved: Dictionary = screen._universe_archive.load_record(id)

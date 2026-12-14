@@ -1,8 +1,9 @@
-[gd_resource type="Theme" load_steps=23 format=3]
+[gd_resource type="Theme" load_steps=24 format=3]
 
 [ext_resource type="FontFile" path="res://brand/NotoSerif-Regular.ttf" id="display"]
 
 [ext_resource type="Texture2D" path="res://brand/astral_frames.svg" id="frames"]
+[ext_resource type="Texture2D" path="res://brand/astral_action_buttons.svg" id="action_buttons"]
 
 [sub_resource type="StyleBoxTexture" id="card"]
 texture = ExtResource("frames")
@@ -148,112 +149,76 @@ content_margin_right = 16.0
 texture_margin_bottom = 14.0
 content_margin_bottom = 5.0
 
-[sub_resource type="StyleBoxFlat" id="gold_button"]
-bg_color = Color(0.78, 0.49, 0.23, 1)
-border_color = Color(1, 0.87, 0.61, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
-shadow_color = Color(0.10, 0.06, 0.08, 0.9)
-shadow_size = 3
-shadow_offset = Vector2(0, 3)
+[sub_resource type="StyleBoxTexture" id="gold_button"]
+texture = ExtResource("action_buttons")
+region_rect = Rect2(0, 0, 64, 64)
+texture_margin_left = 13.0
 content_margin_left = 12.0
+texture_margin_top = 13.0
 content_margin_top = 8.0
+texture_margin_right = 13.0
 content_margin_right = 12.0
+texture_margin_bottom = 13.0
 content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="gold_button_hover"]
-bg_color = Color(0.88, 0.59, 0.29, 1)
-border_color = Color(1, 0.92, 0.72, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
-shadow_color = Color(0.10, 0.06, 0.08, 0.9)
-shadow_size = 3
-shadow_offset = Vector2(0, 3)
+[sub_resource type="StyleBoxTexture" id="gold_button_hover"]
+texture = ExtResource("action_buttons")
+region_rect = Rect2(64, 0, 64, 64)
+texture_margin_left = 13.0
 content_margin_left = 12.0
+texture_margin_top = 13.0
 content_margin_top = 8.0
+texture_margin_right = 13.0
 content_margin_right = 12.0
+texture_margin_bottom = 13.0
 content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="gold_button_pressed"]
-bg_color = Color(0.62, 0.36, 0.16, 1)
-border_color = Color(0.94, 0.76, 0.47, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
+[sub_resource type="StyleBoxTexture" id="gold_button_pressed"]
+texture = ExtResource("action_buttons")
+region_rect = Rect2(128, 0, 64, 64)
+texture_margin_left = 13.0
 content_margin_left = 12.0
+texture_margin_top = 13.0
 content_margin_top = 8.0
+texture_margin_right = 13.0
 content_margin_right = 12.0
+texture_margin_bottom = 13.0
 content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="danger_button"]
-bg_color = Color(0.66, 0.18, 0.27, 1)
-border_color = Color(1, 0.62, 0.57, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
-shadow_color = Color(0.10, 0.04, 0.08, 0.9)
-shadow_size = 3
-shadow_offset = Vector2(0, 3)
+[sub_resource type="StyleBoxTexture" id="danger_button"]
+texture = ExtResource("action_buttons")
+region_rect = Rect2(0, 64, 64, 64)
+texture_margin_left = 13.0
 content_margin_left = 12.0
+texture_margin_top = 13.0
 content_margin_top = 8.0
+texture_margin_right = 13.0
 content_margin_right = 12.0
+texture_margin_bottom = 13.0
 content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="danger_button_hover"]
-bg_color = Color(0.79, 0.25, 0.34, 1)
-border_color = Color(1, 0.74, 0.65, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
-shadow_color = Color(0.10, 0.04, 0.08, 0.9)
-shadow_size = 3
-shadow_offset = Vector2(0, 3)
+[sub_resource type="StyleBoxTexture" id="danger_button_hover"]
+texture = ExtResource("action_buttons")
+region_rect = Rect2(64, 64, 64, 64)
+texture_margin_left = 13.0
 content_margin_left = 12.0
+texture_margin_top = 13.0
 content_margin_top = 8.0
+texture_margin_right = 13.0
 content_margin_right = 12.0
+texture_margin_bottom = 13.0
 content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="danger_button_pressed"]
-bg_color = Color(0.52, 0.12, 0.21, 1)
-border_color = Color(0.90, 0.47, 0.43, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
+[sub_resource type="StyleBoxTexture" id="danger_button_pressed"]
+texture = ExtResource("action_buttons")
+region_rect = Rect2(128, 64, 64, 64)
+texture_margin_left = 13.0
 content_margin_left = 12.0
+texture_margin_top = 13.0
 content_margin_top = 8.0
+texture_margin_right = 13.0
 content_margin_right = 12.0
+texture_margin_bottom = 13.0
 content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxFlat" id="track"]
@@ -301,10 +266,10 @@ AstralMission/styles/panel = SubResource("mission")
 AstralAchievement/base_type = &"PanelContainer"
 AstralAchievement/styles/panel = SubResource("achievement")
 AstralGold/base_type = &"Button"
-AstralGold/colors/font_color = Color(0.16, 0.09, 0.035, 1)
-AstralGold/colors/font_hover_color = Color(0.16, 0.09, 0.035, 1)
-AstralGold/colors/font_pressed_color = Color(0.16, 0.09, 0.035, 1)
-AstralGold/colors/font_focus_color = Color(0.16, 0.09, 0.035, 1)
+AstralGold/colors/font_color = Color(1, 0.914, 0.77, 1)
+AstralGold/colors/font_hover_color = Color(1, 0.914, 0.77, 1)
+AstralGold/colors/font_pressed_color = Color(1, 0.914, 0.77, 1)
+AstralGold/colors/font_focus_color = Color(1, 0.914, 0.77, 1)
 AstralGold/fonts/font = ExtResource("display")
 AstralGold/styles/normal = SubResource("gold_button")
 AstralGold/styles/hover = SubResource("gold_button_hover")
