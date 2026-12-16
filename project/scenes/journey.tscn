@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scripts/journey_screen.gd" id="1"]
 [ext_resource type="Shader" path="res://shaders/journey_waves.gdshader" id="2"]
@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/how_to_play.tscn" id="8"]
 
 [ext_resource type="PackedScene" path="res://scenes/universe_gallery.tscn" id="9"]
-[ext_resource type="Script" path="res://scripts/universe_art.gd" id="10"]
+[ext_resource type="Texture2D" path="res://brand/journey_score_halo.png" id="10"]
 
 [ext_resource type="Script" path="res://scripts/journey_journal.gd" id="11"]
 
@@ -23,6 +23,26 @@
 
 [ext_resource type="Texture2D" path="res://brand/journey_galaxies.png" id="16"]
 [ext_resource type="FontFile" path="res://brand/NotoSerif-Regular.ttf" id="17"]
+
+[ext_resource type="Texture2D" path="res://brand/observatory_guide_cutouts.png" id="18"]
+
+[ext_resource type="Texture2D" path="res://brand/daily_guide_pedestal.svg" id="19"]
+
+[ext_resource type="Texture2D" path="res://brand/ui_switch_off.svg" id="20"]
+[ext_resource type="Texture2D" path="res://brand/ui_switch_on.svg" id="21"]
+
+[ext_resource type="Script" path="res://scripts/constellation_meter.gd" id="22"]
+
+[sub_resource type="AtlasTexture" id="GuideWelcome"]
+atlas = ExtResource("18")
+resource_local_to_scene = true
+region = Rect2(10, 10, 523, 704)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="DailyGuideOrb"]
+atlas = ExtResource("18")
+region = Rect2(543, 724, 543, 724)
+filter_clip = true
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_waves"]
 shader = ExtResource("2")
@@ -113,6 +133,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"AstralHeading"
 theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(1, 0.87, 0.63, 1)
 text = "0"
 
 [node name="LessonTitle" type="Label" parent="Header/Top"]
@@ -170,45 +191,31 @@ layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"AstralMission"
 
-[node name="IllustratedObjective" type="HBoxContainer" parent="Header/DailyObjective"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 9
-
-[node name="DailyObjectiveArt" type="TextureRect" parent="Header/DailyObjective/IllustratedObjective"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(38, 38)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Lines" type="VBoxContainer" parent="Header/DailyObjective/IllustratedObjective"]
+[node name="Lines" type="VBoxContainer" parent="Header/DailyObjective"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
 theme_override_constants/separation = 1
 
-[node name="Top" type="HBoxContainer" parent="Header/DailyObjective/IllustratedObjective/Lines"]
+[node name="Top" type="HBoxContainer" parent="Header/DailyObjective/Lines"]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="DailyObjectiveTitle" type="Label" parent="Header/DailyObjective/IllustratedObjective/Lines/Top"]
+[node name="DailyObjectiveTitle" type="Label" parent="Header/DailyObjective/Lines/Top"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.64, 0.89, 0.86, 1)
 theme_override_font_sizes/font_size = 14
 
-[node name="DailyObjectiveProgress" type="Label" parent="Header/DailyObjective/IllustratedObjective/Lines/Top"]
+[node name="DailyObjectiveProgress" type="Label" parent="Header/DailyObjective/Lines/Top"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.64, 0.89, 0.86, 1)
 theme_override_font_sizes/font_size = 14
 
-[node name="DailyObjectiveHint" type="Label" parent="Header/DailyObjective/IllustratedObjective/Lines"]
+[node name="DailyObjectiveHint" type="Label" parent="Header/DailyObjective/Lines"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.83, 0.90, 0.97, 1)
@@ -347,10 +354,103 @@ layout_mode = 2
 mouse_filter = 2
 script = ExtResource("14")
 
+[node name="DailyCelebration" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -218.0
+offset_right = -18.0
+offset_bottom = -134.0
+mouse_filter = 2
+
+[node name="Dialogue" type="PanelContainer" parent="DailyCelebration"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -45.0
+mouse_filter = 2
+theme_type_variation = &"AstralMission"
+
+[node name="Copy" type="VBoxContainer" parent="DailyCelebration/Dialogue"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Speaker" type="Label" parent="DailyCelebration/Dialogue/Copy"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.76, 0.42, 1)
+theme_override_font_sizes/font_size = 12
+text = "Minou"
+
+[node name="DailyCelebrationLine" type="Label" parent="DailyCelebration/Dialogue/Copy"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(190, 0)
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 2
+
+[node name="Guide" type="TextureRect" parent="DailyCelebration"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -109.0
+offset_top = -152.0
+offset_right = -3.0
+offset_bottom = -15.0
+mouse_filter = 2
+texture = SubResource("DailyGuideOrb")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Pedestal" type="TextureRect" parent="DailyCelebration"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -117.0
+offset_top = -24.0
+offset_right = 5.0
+mouse_filter = 2
+texture = ExtResource("19")
+expand_mode = 1
+
+[node name="DailyCelebrationTimer" type="Timer" parent="DailyCelebration"]
+unique_name_in_owner = true
+wait_time = 3.0
+one_shot = true
+
 [node name="SetupBackdrop" parent="." instance=ExtResource("15")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
+
+[node name="DialogueShade" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.025, 0.018, 0.065, 0.74)
+
+[node name="GuidePose" type="TextureRect" parent="DialogueShade"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 280.0
+offset_bottom = 374.0
+mouse_filter = 2
+texture = SubResource("GuideWelcome")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Card" type="CenterContainer" parent="."]
 unique_name_in_owner = true
@@ -362,6 +462,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Card"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(314, 0)
 layout_mode = 2
 
@@ -369,15 +470,59 @@ layout_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="Card/Panel/Content"]
+[node name="TutorialGuide" type="Control" parent="Card/Panel/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SpeakerTag" type="PanelContainer" parent="Card/Panel/Content/TutorialGuide"]
+layout_mode = 0
+offset_top = -34.0
+offset_right = 87.0
+offset_bottom = -3.0
+mouse_filter = 2
+theme_type_variation = &"AstralDiagram"
+
+[node name="Speaker" type="Label" parent="Card/Panel/Content/TutorialGuide/SpeakerTag"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"AstralHeading"
+theme_override_colors/font_color = Color(0.98, 0.76, 0.42, 1)
+theme_override_font_sizes/font_size = 15
+text = "Minou"
+horizontal_alignment = 1
+
+[node name="CardHeading" type="HBoxContainer" parent="Card/Panel/Content"]
+layout_mode = 2
+
+[node name="SettingsTitleSpacer" type="Control" parent="Card/Panel/Content/CardHeading"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Card/Panel/Content/CardHeading"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"AstralHeading"
 theme_override_font_sizes/font_size = 27
 text = "MINOU"
 horizontal_alignment = 1
 
+[node name="CloseSettings" type="Button" parent="Card/Panel/Content/CardHeading"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+flat = true
+accessibility_name = "Close settings"
+tooltip_text = "Close settings"
+
 [node name="CardRule" type="Control" parent="Card/Panel/Content"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 5)
 layout_mode = 2
 mouse_filter = 2
@@ -404,11 +549,10 @@ autowrap_mode = 3
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-custom_minimum_size = Vector2(0, 170)
+custom_minimum_size = Vector2(0, 182)
 accessibility_name = "View your universe"
 
-[node name="ResultArt" type="Control" parent="Card/Panel/Content/ResultUniverse"]
-unique_name_in_owner = true
+[node name="ResultHalo" type="TextureRect" parent="Card/Panel/Content/ResultUniverse"]
 layout_mode = 1
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -417,7 +561,41 @@ offset_top = 7.0
 offset_right = -7.0
 offset_bottom = -40.0
 mouse_filter = 2
-script = ExtResource("10")
+texture = ExtResource("10")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="ResultScorePlate" type="Control" parent="Card/Panel/Content/ResultUniverse"]
+layout_mode = 1
+anchor_left = 0.19
+anchor_top = 0.22
+anchor_right = 0.81
+anchor_bottom = 0.63
+mouse_filter = 2
+
+[node name="ResultScore" type="Label" parent="Card/Panel/Content/ResultUniverse/ResultScorePlate"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -17.0
+mouse_filter = 2
+theme_type_variation = &"AstralHeading"
+theme_override_colors/font_color = Color(1, 0.87, 0.63, 1)
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScoreCaption" type="Label" parent="Card/Panel/Content/ResultUniverse/ResultScorePlate"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -21.0
+mouse_filter = 2
+text = "Journey score"
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
 
 [node name="ViewUniverseCaption" type="Label" parent="Card/Panel/Content/ResultUniverse"]
 layout_mode = 1
@@ -429,6 +607,36 @@ mouse_filter = 2
 text = "View your universe"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ResultConstellation" type="PanelContainer" parent="Card/Panel/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"AstralAchievement"
+
+[node name="Breakdown" type="VBoxContainer" parent="Card/Panel/Content/ResultConstellation"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="ConstellationHeading" type="Label" parent="Card/Panel/Content/ResultConstellation/Breakdown"]
+layout_mode = 2
+text = "Constellation progress"
+theme_type_variation = &"AstralHeading"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(1, 0.87, 0.63, 1)
+horizontal_alignment = 1
+
+[node name="ResultStarBreakdown" type="Label" parent="Card/Panel/Content/ResultConstellation/Breakdown"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ResultStarMeter" type="Control" parent="Card/Panel/Content/ResultConstellation/Breakdown"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("22")
 
 [node name="SetupHint" type="RichTextLabel" parent="Card/Panel/Content"]
 unique_name_in_owner = true
@@ -533,25 +741,34 @@ custom_minimum_size = Vector2(128, 44)
 layout_mode = 2
 accessibility_name = "Visual effects intensity"
 
-[node name="Haptics" type="CheckBox" parent="Card/Panel/Content/SettingsOptions"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-text = "Haptics"
-
-[node name="SettingsLinks" type="VBoxContainer" parent="Card/Panel/Content"]
+[node name="HapticsRow" type="HBoxContainer" parent="Card/Panel/Content/SettingsOptions"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 6
 
-[node name="About" type="Button" parent="Card/Panel/Content/SettingsLinks"]
+[node name="HapticsLabel" type="Label" parent="Card/Panel/Content/SettingsOptions/HapticsRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "About"
+text = "Haptics"
+
+[node name="Haptics" type="CheckButton" parent="Card/Panel/Content/SettingsOptions/HapticsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(54, 44)
+layout_mode = 2
+theme_override_icons/checked = ExtResource("21")
+theme_override_icons/unchecked = ExtResource("20")
 flat = true
+accessibility_name = "Haptics"
+
+[node name="HapticsHint" type="Label" parent="Card/Panel/Content/SettingsOptions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.74, 0.84, 1)
+theme_override_font_sizes/font_size = 13
+text = "Turn on Haptic feedback in Android?s Sound & vibration settings."
+autowrap_mode = 2
 
 [node name="Action" type="Button" parent="Card/Panel/Content"]
 unique_name_in_owner = true
@@ -610,26 +827,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("11")
-
-[node name="HapticsPrompt" type="ConfirmationDialog" parent="."]
-unique_name_in_owner = true
-title = "Haptic feedback"
-visible = false
-transient = true
-exclusive = true
-dialog_autowrap = true
-ok_button_text = "Open settings"
-cancel_button_text = "Play without"
-
-[node name="AboutDialog" type="AcceptDialog" parent="."]
-unique_name_in_owner = true
-title = "About Minou"
-visible = false
-transient = true
-exclusive = true
-dialog_text = "For Minou. Inspired by the beauty of bright blue eyes, and the feeling of discovering an entire universe within them."
-dialog_autowrap = true
-ok_button_text = "Close"
 
 [node name="SavePreferences" type="Timer" parent="."]
 unique_name_in_owner = true

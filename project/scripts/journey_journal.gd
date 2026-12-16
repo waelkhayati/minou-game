@@ -2,6 +2,7 @@ extends Control
 
 const ScrollHint = preload("res://scripts/scroll_hint.gd")
 
+const GUIDE_PORTRAIT: Texture2D = preload("res://brand/observatory_guide.png")
 const AstralBackdrop = preload("res://scenes/astral_backdrop.tscn")
 const NavigationIcons = preload("res://scripts/menu_button.gd")
 const Achievements = preload("res://scripts/journey_achievements.gd")
@@ -9,6 +10,10 @@ const Progress = preload("res://scripts/journey_progress.gd")
 const DailyResonance = preload("res://scripts/daily_resonance.gd")
 const WaveJourney = preload("res://scripts/wave_journey.gd")
 const Illustrations = preload("res://scripts/journey_illustrations.gd")
+const ConstellationMeter = preload("res://scripts/constellation_meter.gd")
+const Constellations = preload("res://scripts/constellation_catalog.gd")
+const ConstellationChart = preload("res://scripts/constellation_chart.gd")
+const Gallery = preload("res://scripts/universe_gallery.gd")
 const ScoreChart = preload("res://scripts/journey_score_chart.gd")
 
 signal closed
@@ -22,13 +27,16 @@ var _tabs: Array[Button]
 var _content: VBoxContainer
 var _scroll: ScrollContainer
 var _section: int
+var _constellation_index: int
 var _preset: int
 var _daily_date: String
 var _daily_refresh: float
 
 
 func _ready() -> void:
-	add_child(AstralBackdrop.instantiate())
+	var backdrop = AstralBackdrop.instantiate()
+	backdrop.galaxy_index = 3
+	add_child(backdrop)
 
 	var frame: VBoxContainer = VBoxContainer.new()
 	add_child(frame)
@@ -52,7 +60,7 @@ func _ready() -> void:
 	tabs.add_theme_constant_override("separation", 8)
 	frame.add_child(tabs)
 	var group: ButtonGroup = ButtonGroup.new()
-	for caption: String in ["Records", "Awards", "Daily"]:
+	for caption: String in ["Stars", "Records", "Awards", "Daily"]:
 		var tab: Button = _button(tabs, caption)
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tab.toggle_mode = true
@@ -72,19 +80,20 @@ func _ready() -> void:
 	hide()
 
 
-func open(progress: Progress, daily: bool = false) -> void:
+func open(progress: Progress, daily: bool = false, constellation: bool = false) -> void:
 	_progress = progress
+	_constellation_index = Constellations.active_shape(progress.star_points)
 	show()
-	_show_section(2 if daily else 0)
+	_show_section(3 if daily else (0 if constellation else 1))
 
 
 func _process(delta: float) -> void:
-	if visible and _section == 2:
+	if visible and _section == 3:
 		_daily_refresh += delta
 		if _daily_refresh >= 1.0:
 			_daily_refresh = 0.0
 			if DailyResonance.today() != _daily_date:
-				_show_section(2)
+				_show_section(3)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -107,12 +116,91 @@ func _show_section(index: int) -> void:
 	_scroll.set_deferred("scroll_vertical", 0)
 	match index:
 		0:
-			_show_records()
+			_show_constellation()
 		1:
-			_show_awards()
+			_show_records()
 		2:
+			_show_awards()
+		3:
 			_show_daily()
 	ScrollHint.enable_swipe_through(_content)
+
+
+func _show_constellation() -> void:
+	var index: int = _constellation_index
+	var title: String = Constellations.NAMES[index]
+	var stars: int = Constellations.star_count(index)
+	var lit: int = clampi(Constellations.completed_stars(_progress.star_points) - Constellations.first_star(index), 0, stars)
+	var navigation: HBoxContainer = HBoxContainer.new()
+	_content.add_child(navigation)
+	var previous: Button = _button(navigation, "<")
+	previous.accessibility_name = "Previous constellation"
+	previous.custom_minimum_size.x = 44.0
+	previous.disabled = index == 0
+	previous.pressed.connect(_change_constellation.bind(-1))
+	var name_label: Label = _label(navigation, title, 24, Color("#ffebcb"))
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var next: Button = _button(navigation, ">")
+	next.accessibility_name = "Next constellation"
+	next.custom_minimum_size.x = 44.0
+	next.visible = index < Constellations.active_shape(_progress.star_points)
+	if not next.visible:
+		var spacer: Control = Control.new()
+		spacer.custom_minimum_size.x = next.custom_minimum_size.x
+		navigation.add_child(spacer)
+	next.pressed.connect(_change_constellation.bind(1))
+
+	var chart: ConstellationChart = ConstellationChart.new()
+	_content.add_child(chart)
+	chart.show_stars(index, lit)
+	var count: Label = _label(_content, "%d of %d stars lit" % [lit, stars], 21, Color("#ffebcb"))
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var meter: ConstellationMeter = ConstellationMeter.new()
+	_content.add_child(meter)
+	meter.show_points(_progress.star_points, _progress.star_points, false, index)
+
+	var reward: VBoxContainer = _panel()
+	var preview: HBoxContainer = HBoxContainer.new()
+	preview.add_theme_constant_override("separation", 12)
+	reward.add_child(preview)
+	var art: TextureRect = TextureRect.new()
+	art.custom_minimum_size = Vector2(86.0, 62.0)
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.texture = ConstellationChart.artwork(index)
+	if Constellations.is_background(index):
+		var detail: AtlasTexture = AtlasTexture.new()
+		detail.atlas = Gallery.constellation_background(index)
+		var sky: Vector2 = detail.atlas.get_size()
+		detail.region = Rect2(sky * Vector2(0.12, 0.57), sky * Vector2(0.86, 0.35))
+		detail.filter_clip = true
+		art.texture = detail
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	preview.add_child(art)
+	var caption: VBoxContainer = VBoxContainer.new()
+	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	preview.add_child(caption)
+	_label(caption, Constellations.REWARDS[index], 19, Color("#ffebcb"))
+	_label(caption, Constellations.DESCRIPTIONS[index], 14)
+	if _progress.constellation_unlocked(index):
+		var equip: Button = _button(reward, "Unequip" if _progress.constellation_equipped(index) else "Equip")
+		equip.pressed.connect(_toggle_constellation_reward)
+	elif index > Constellations.active_shape(_progress.star_points):
+		_label(reward, "Complete %s to start" % Constellations.NAMES[index - 1], 13, ACCENT)
+	else:
+		_label(reward, "Light all %d stars to unlock" % stars, 13, ACCENT)
+
+
+func _change_constellation(direction: int) -> void:
+	_constellation_index += direction
+	_show_section(0)
+
+
+func _toggle_constellation_reward() -> void:
+	_progress.toggle_constellation_reward(_constellation_index)
+	_show_section(0)
 
 
 func _show_records() -> void:
@@ -126,7 +214,15 @@ func _show_records() -> void:
 		var goal_panel: VBoxContainer = _panel()
 		_label(goal_panel, "Next goal", 14, ACCENT)
 		_label(goal_panel, goal[0], 18, Color.WHITE)
-		_meter(goal_panel, int(_progress.metrics.get(goal[1], 0)), int(goal[2]))
+		var metric: String = goal[1]
+		var best_value: int = int(_progress.metrics.get(metric, 0))
+		var target: int = int(goal[2])
+		_meter(goal_panel, best_value, target, ACCENT, "Best streak: %d of %d" if metric in ["combo", "perfect_chain"] else "Best: %d of %d")
+		match metric:
+			"combo":
+				_label(goal_panel, "Only Excellent and Perfect captures count. A lower grade or a lost life breaks the streak. Your best updates when the journey ends.", 14)
+			"perfect_chain":
+				_label(goal_panel, "Only Perfect captures count. A lower grade or a lost life breaks the streak. Your best updates when the journey ends.", 14)
 
 	var bests: VBoxContainer = _panel()
 	_label(bests, "Personal bests", 20, Color.WHITE)
@@ -151,12 +247,12 @@ func _show_records() -> void:
 		bests.add_child(graph)
 		_label(bests, "Recent scores, oldest to newest", 13)
 	var daily_button: Button = _button(_content, "Daily Resonance")
-	daily_button.pressed.connect(_show_section.bind(2))
+	daily_button.pressed.connect(_show_section.bind(3))
 
 
 func _select_preset(index: int) -> void:
 	_preset = index
-	_show_section(0)
+	_show_section(1)
 
 
 func _show_awards() -> void:
@@ -200,42 +296,72 @@ func _show_daily() -> void:
 	_daily_date = DailyResonance.today()
 	var completed: int = _progress.missions_completed(_daily_date)
 	var best: Dictionary = _progress.daily.get(_daily_date, {})
-	var next: Array = [] if completed == DailyResonance.MISSIONS.size() else DailyResonance.mission_for(_daily_date, completed)
-	var accent: Color = ACCENT if next.is_empty() else Illustrations.accent(next[0])
-	var panel: VBoxContainer = _panel(accent)
-	_label(panel, "Daily Resonance", 24, Color.WHITE)
-	_label(panel, _daily_date, 14, accent)
-	if not next.is_empty():
-		var art: TextureRect = Illustrations.add_to(panel, next[0], 152.0)
-		art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		_label(panel, next[0], 22, accent)
-		_label(panel, next[1], 15)
-	else:
-		var completed_art: HBoxContainer = HBoxContainer.new()
-		completed_art.alignment = BoxContainer.ALIGNMENT_CENTER
-		panel.add_child(completed_art)
-		for index in range(DailyResonance.MISSIONS.size()):
-			var mission: Array = DailyResonance.mission_for(_daily_date, index)
-			Illustrations.add_to(completed_art, mission[0], 65.0)
-		_label(panel, "Today's goals are complete", 21, ACCENT)
-	_meter(panel, completed, DailyResonance.MISSIONS.size(), accent)
+	var total: int = DailyResonance.TASKS_PER_DAY
+	var panel: VBoxContainer = _panel(ACCENT)
+	var pairing: HBoxContainer = HBoxContainer.new()
+	pairing.add_theme_constant_override("separation", 12)
+	panel.add_child(pairing)
+	_add_guide_portrait(pairing)
+	var summary: VBoxContainer = VBoxContainer.new()
+	summary.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	summary.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pairing.add_child(summary)
+	_label(summary, "Daily Resonance", 23, Color.WHITE)
+	_label(summary, _daily_date, 14, ACCENT)
+	_meter(summary, completed, total)
 	if int(best.get("score", 0)) > 0:
 		_label(panel, "Daily best  %d points" % int(best["score"]), 16)
 	var play: Button = _button(panel, "Play journey")
 	play.theme_type_variation = &"AstralPrimary"
 	play.pressed.connect(_start_daily)
+	for index: int in range(total):
+		var mission: Array = DailyResonance.mission_for(_daily_date, index)
+		var accent: Color = DailyResonance.ACCENTS[index]
+		var task: VBoxContainer = _panel(accent)
+		var status: String = "Upcoming"
+		if index < completed:
+			status = "Complete"
+		elif index == completed:
+			status = "In progress"
+		_label(task, status, 13, accent if index <= completed else TEXT_COLOR)
+		_label(task, mission[0], 20, Color.WHITE)
+		_label(task, mission[1], 15)
+		if index == completed and mission[2] == "daily_excellent":
+			_meter(task, _progress.daily_capture_progress(_daily_date), int(mission[3]), accent)
 	_label(_content, "Clear each goal during a regular journey. New goals arrive at local midnight.", 14)
+
+
+func _add_guide_portrait(parent: HBoxContainer) -> void:
+	var frame: PanelContainer = PanelContainer.new()
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	parent.add_child(frame)
+	var border: StyleBoxFlat = StyleBoxFlat.new()
+	border.bg_color = Color("#100c21")
+	border.border_color = Color("#c39e69")
+	border.set_border_width_all(1)
+	border.set_corner_radius_all(5)
+	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		border.set_content_margin(side, 4.0)
+	frame.add_theme_stylebox_override("panel", border)
+	var portrait: TextureRect = TextureRect.new()
+	portrait.texture = GUIDE_PORTRAIT
+	portrait.custom_minimum_size = Vector2(68.0, 82.0)
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(portrait)
 
 
 func _start_daily() -> void:
 	if DailyResonance.today() != _daily_date:
-		_show_section(2)
+		_show_section(3)
 		return
 	hide()
 	daily_requested.emit()
 
 
-func _meter(parent: Container, value: int, target: int, accent: Color = ACCENT) -> void:
+func _meter(parent: Container, value: int, target: int, accent: Color = ACCENT,
+		caption: String = "%d / %d") -> void:
 	var meter: ProgressBar = ProgressBar.new()
 	meter.show_percentage = false
 	meter.max_value = target
@@ -244,7 +370,7 @@ func _meter(parent: Container, value: int, target: int, accent: Color = ACCENT) 
 	meter.add_theme_stylebox_override("background", _box(Color("#263950"), 0))
 	meter.add_theme_stylebox_override("fill", _box(accent, 0))
 	parent.add_child(meter)
-	_label(parent, "%d / %d" % [mini(value, target), target], 14, accent)
+	_label(parent, caption % [mini(value, target), target], 14, accent)
 
 
 func _panel(accent: Color = Color.TRANSPARENT) -> VBoxContainer:

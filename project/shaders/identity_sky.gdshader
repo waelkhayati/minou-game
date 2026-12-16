@@ -74,5 +74,9 @@ void fragment() {
 	}
 	float edge_falloff = smoothstep(0.22, 0.74, length(UV - vec2(0.5)));
 	sky = mix(sky, vignette_tone.rgb, edge_falloff * vignette_strength);
+	// Reveal the vignette with the observatory while preserving the opening color.
+	vec2 vignette_uv = (UV - vec2(0.5, 0.46)) * vec2(1.05, 0.92);
+	float vignette = smoothstep(0.25, 0.68, length(vignette_uv));
+	sky *= 1.0 - 0.57 * vignette * art_strength;
 	COLOR = vec4(sky, 1.0);
 }

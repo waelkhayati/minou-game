@@ -3,14 +3,18 @@ extends Node
 
 const SymphonyVoices = preload("res://scripts/symphony_voices.gd")
 const WaveJourney = preload("res://scripts/wave_journey.gd")
-const NAMES: Array[String] = ["Celestial Drift", "Ocean of Stars", "Dreamscape", "Stellar Journey"]
-const ROOT_NOTES: Array[int] = [48, 45, 50, 48]
-const PACES: Array[float] = [1.0, 0.85, 0.75, 1.25]
+const Constellations = preload("res://scripts/constellation_catalog.gd")
+const LYRE_SOUNDSCAPE: int = 4
+const NAMES: Array[String] = ["Celestial Drift", "Ocean of Stars", "Dreamscape", "Stellar Journey",
+	Constellations.REWARDS[Constellations.Shape.LYRE]]
+const ROOT_NOTES: Array[int] = [48, 45, 50, 48, 45]
+const PACES: Array[float] = [1.0, 0.85, 0.75, 1.25, 0.64]
 const CHORDS: Array = [
 	[[0, 4, 7, 14], [9, 12, 16, 19], [5, 9, 12, 16], [7, 11, 14, 21]],
 	[[0, 3, 7, 14], [8, 12, 15, 19], [3, 7, 10, 17], [10, 14, 17, 19]],
 	[[0, 7, 14, 17], [5, 9, 12, 19], [7, 12, 14, 21], [2, 5, 9, 16]],
 	[[0, 4, 7, 12], [5, 9, 12, 16], [9, 12, 16, 19], [7, 11, 14, 21]],
+	[[0, 7, 12, 16], [5, 9, 12, 19], [2, 5, 9, 17], [7, 10, 14, 17]],
 ]
 const LAYER_COMBOS: Array[int] = [0, 3, 5, 10, 15, 20]
 const CAPTURE_DUCK: float = 0.72
@@ -68,11 +72,14 @@ func set_volumes(music: float, sound_effects: float) -> void:
 	_voices.set_volumes(music, sound_effects, _duck)
 
 
-func begin(seed: int) -> void:
-	suspend()
-	_clock = 0.0
+func begin(seed: int, lyre: bool = false) -> void:
 	_rng.seed = seed ^ 0x5818e709
-	soundscape = _rng.randi_range(0, NAMES.size() - 1)
+	var selected: int = LYRE_SOUNDSCAPE if lyre else _rng.randi_range(0, LYRE_SOUNDSCAPE - 1)
+	if _playing and selected == soundscape:
+		return
+	_voices.fade_out_music()
+	_pending.clear()
+	soundscape = selected
 	_chord_index = 0
 	_note_index = 0
 	resume(0)
@@ -89,11 +96,13 @@ func suspend() -> void:
 
 func resume(streak: int) -> void:
 	_suspended = false
+	var continuing: bool = _playing
 	_playing = true
 	_tier = _tier_for(streak)
 	_duck = 1.0
-	for layer in range(_gains.size()):
-		_gains[layer] = 1.0 if layer == 0 else 0.0
+	if not continuing:
+		for layer in range(_gains.size()):
+			_gains[layer] = 1.0 if layer == 0 else 0.0
 	_voices.unmute_mix()
 	_schedule_chord()
 	_piano_at = _clock + 1.0
@@ -160,9 +169,6 @@ func feedback(event: WaveJourney.Event, precision: float) -> void:
 func finish(has_art: bool) -> void:
 	if _suspended or not _playing:
 		return
-	suspend()
-	_suspended = false
-	_voices.unmute_mix()
 	var root_note: int = ROOT_NOTES[soundscape]
 	var chord: Array = CHORDS[soundscape][_chord_index]
 	for index in range(chord.size()):
@@ -239,7 +245,8 @@ func _schedule_arp() -> void:
 
 func _music(instrument: SymphonyVoices.Instrument, pitch: int, gain: float, duration: float,
 		attack: float, layer: int, delay: float = 0.0) -> void:
-	_note(instrument, ambient_pitch(pitch), gain, duration, attack, layer, delay)
+	var soft_gain: float = gain * 0.72 if soundscape == LYRE_SOUNDSCAPE else gain
+	_note(instrument, ambient_pitch(pitch), soft_gain, duration, attack, layer, delay)
 
 
 func _effect(pitch: int, gain: float, duration: float, delay: float = 0.0) -> void:

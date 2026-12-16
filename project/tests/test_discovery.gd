@@ -27,7 +27,12 @@ func _run() -> void:
 	var normal_journey: Journey = screen.journey
 	screen._identity._process(4.0)
 	_check(screen._title.text == "Arrival", "first launch opens Arrival")
-	_check(not screen._haptics_prompt.visible, "first launch leaves haptics to Settings")
+	_check(screen.get_node("%TutorialGuide").is_visible_in_tree()
+		and screen._detail.text.contains("I'm Minou!"), "Arrival has guide narration")
+	screen._action.pressed.emit()
+	_check(screen._detail.text.contains("Watch the two waves") and not screen._started,
+		"Next advances dialogue without starting the lesson")
+	_check(not screen._haptics.is_visible_in_tree(), "first launch leaves haptics to Settings")
 	await _capture_frame("arrival")
 	screen._home.pressed.emit()
 	_check(screen._card_view == Screen.CardView.JOURNEY_SETUP and screen.journey == normal_journey,
@@ -39,13 +44,30 @@ func _run() -> void:
 	saved.load_from(path)
 	_check(saved.tutorial_seen and not saved.first_light, "skip persists without First Light")
 
+	screen._supports_haptics = true
 	screen._settings_button.pressed.emit()
 	_check(screen._music_volume.value == 55.0 and screen._sound_volume.value == 65.0
 		and screen._effects_level.selected == 0, "baseline settings")
 	_check(screen.get_node_or_null("%ReplayIntro") == null, "Settings has no intro replay button")
-	_check(screen._settings_links.get_node_or_null("ReplayTutorial") == null,
-		"Settings no longer contains replay tutorial")
+	_check(screen.get_node_or_null("%About") == null and screen.get_node("%CloseSettings").visible
+		and not screen._action.visible,
+		"Settings has a close control and no About button")
+	_check(screen._haptics is CheckButton and screen._haptics.flat
+		and screen._haptics.has_theme_icon_override("checked")
+		and screen._haptics.has_theme_icon_override("unchecked")
+		and screen._haptics.is_visible_in_tree(), "Settings shows one themed haptics switch")
+	await process_frame
+	var haptics_label: Label = screen.get_node("%HapticsLabel") as Label
+	var music_label: Label = screen._settings_options.get_node("Music/Label") as Label
+	var label_x: float = haptics_label.global_position.x
+	screen._haptics.set_pressed_no_signal(true)
+	await process_frame
+	_check(is_equal_approx(label_x, music_label.global_position.x)
+		and is_equal_approx(label_x, haptics_label.global_position.x),
+		"the Haptics label aligns with Music and stays in place when toggled")
+	screen._haptics.set_pressed_no_signal(false)
 	await _capture_frame("settings")
+	screen._supports_haptics = false
 	screen._music_volume.value = 27.0
 	screen._sound_volume.value = 0.0
 	var music_bus: int = AudioServer.get_bus_index(&"Minou Music")
@@ -56,14 +78,11 @@ func _run() -> void:
 	screen._effects_level.item_selected.emit(2)
 	screen._cosmos.bloom(1, false, false, screen._colors)
 	_check(screen._cosmos._particles.size() == 5, "Minimal uses a quarter of the usual capture particles")
-	screen.get_node("%About").pressed.emit()
-	var about: AcceptDialog = screen.get_node("%AboutDialog")
-	_check(about.visible, "About opens from Settings")
-	about.hide()
-	screen._action.pressed.emit()
+	screen.get_node("%CloseSettings").pressed.emit()
 	screen._identity.journey_requested.emit()
 	var replay_return_hint: String = screen._setup_hint.get_parsed_text()
 	screen._guide_button.pressed.emit()
+	await _capture_frame("how-to-play")
 	var replay_tutorial: Button = screen._guide.get_node("%ReplayTutorial") as Button
 	_check(not replay_tutorial.flat
 		and replay_tutorial.size_flags_horizontal == Control.SIZE_EXPAND_FILL,
@@ -71,12 +90,13 @@ func _run() -> void:
 	replay_tutorial.pressed.emit()
 	_check(not screen._guide.visible and screen._tutorial != null,
 		"replay tutorial starts from How to play")
-	screen._action.pressed.emit()
+	_play_dialogue(screen, 3)
 	_check(screen.journey.round_data.waves.size() == 2 and not screen._cosmos.timer_visible
 		and not screen._hearts.visible, "Discovery has two waves and no life or timer HUD")
+	_check(not screen.get_node("%TutorialGuide").is_visible_in_tree(), "guide hides during play")
 	var baseline: Journey = Journey.new()
 	baseline.begin(screen.journey.seed)
-	_check(is_equal_approx(screen.journey.round_data.window_duration, baseline.round_data.window_duration * 1.20),
+	_check(is_equal_approx(screen.journey.round_data.window_duration, baseline.round_data.window_duration * Journey.REGULAR_PACE * 1.20),
 		"Discovery uses a wider window")
 	screen.journey.advance(screen.journey.round_data.deadline)
 	_check(screen.journey.lives == Journey.STARTING_LIVES, "early lesson timeout does not spend a life")
@@ -84,8 +104,9 @@ func _run() -> void:
 	_capture_exact(screen)
 	_next_round(screen)
 	_check(screen._title.text == "Precision", "Discovery capture leads to Precision")
-
-	screen._action.pressed.emit()
+	_check(screen.get_node("%TutorialGuide").is_visible_in_tree()
+		and screen._detail.text.contains("I still get a little giddy"), "Precision has guide narration")
+	_play_dialogue(screen, 3)
 	_tap_great(screen)
 	_next_round(screen)
 	_check(screen._tutorial.lesson == Tutorial.Lesson.PRECISION and not screen._card.visible,
@@ -93,8 +114,9 @@ func _run() -> void:
 	_capture_exact(screen)
 	_next_round(screen)
 	_check(screen._title.text == "Creation", "Perfect capture passes Precision")
-
-	screen._action.pressed.emit()
+	_check(screen.get_node("%TutorialGuide").is_visible_in_tree()
+		and screen._detail.text.contains("Every capture leaves one"), "Creation has guide narration")
+	_play_dialogue(screen, 3)
 	_capture_exact(screen)
 	_next_round(screen)
 	screen.journey.advance(screen.journey.round_data.deadline)
@@ -105,9 +127,10 @@ func _run() -> void:
 		_capture_exact(screen)
 		_next_round(screen)
 	_check(screen._title.text == "Infinity", "three total captures pass Creation")
+	_check(screen.get_node("%TutorialGuide").is_visible_in_tree()
+		and screen._detail.text.contains("One more wave"), "Infinity has guide narration")
 	await _capture_frame("infinity-intro")
-
-	screen._action.pressed.emit()
+	_play_dialogue(screen, 3)
 	_check(screen.journey.round_data.waves.size() == 3 and screen.journey.round_data.deadline == 12.0
 		and screen._cosmos.timer_visible and screen._hearts.visible, "Infinity uses three waves and a 12-second timer")
 	await _capture_frame("infinity")
@@ -116,14 +139,18 @@ func _run() -> void:
 		_check(screen.journey.lives == remaining, "Infinity timeout spends a life")
 		_next_round(screen)
 	_check(screen._title.text == "Try Infinity again", "losing all lives offers a retry")
-	screen._action.pressed.emit()
+	_check(screen.get_node("%TutorialGuide").is_visible_in_tree()
+		and screen._detail.text.contains("Take a breath"), "Try Infinity again has guide narration")
+	_play_dialogue(screen, 2)
 	_check(screen.journey.lives == 3, "Infinity retry refills lives")
 	_capture_exact(screen)
 	_next_round(screen)
 	saved.load_from(path)
 	_check(screen._title.text == "First Light" and saved.first_light, "completion earns First Light")
+	_check(screen.get_node("%TutorialGuide").is_visible_in_tree()
+		and screen._detail.text.contains("Four lessons"), "First Light has guide narration")
 	await _capture_frame("first-light")
-	screen._action.pressed.emit()
+	_play_dialogue(screen, 2)
 	_check(screen._guide.visible and screen.journey == normal_journey
 		and screen.journey.hits == 0, "replay restores the original journey and returns to How to play")
 	screen._guide.back_requested.emit()
@@ -149,6 +176,13 @@ func _run() -> void:
 	if _failures == 0:
 		print("PASS: Discovery stages, skip, retry, replay, First Light, audio controls, effects and local settings")
 	quit(0 if _failures == 0 else 1)
+
+
+func _play_dialogue(screen: Screen, expected_lines: int) -> void:
+	_check(screen._dialogue_lines.size() == expected_lines, "Minou has the expected dialogue beats")
+	for index in range(expected_lines):
+		_check(screen._card.visible and screen._dialogue_line == index, "Minou speaks before play resumes")
+		screen._action.pressed.emit()
 
 
 func _open_screen(path: String) -> Screen:

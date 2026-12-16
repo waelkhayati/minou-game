@@ -22,10 +22,12 @@ class Star:
 
 class Particle:
 	var velocity: Vector2
+	var trail: bool
 	var color: Color
 	var size: float
 
 
+var mothdust: bool
 var reduced_motion: bool
 var accent: Color = Color("#5eead4")
 var timer_visible: bool
@@ -78,7 +80,11 @@ func bloom(streak: int, is_perfect: bool, is_milestone: bool, colors: Array[Colo
 	for index in range(particle_count):
 		var particle: Particle = Particle.new()
 		particle.velocity = Vector2.from_angle(_rng.randf_range(0.0, TAU)) * _rng.randf_range(75.0, 205.0)
-		particle.color = colors[index % colors.size()] if milestone else accent
+		particle.trail = mothdust and is_perfect
+		if particle.trail:
+			particle.color = Color("#d6afff").lerp(Color("#f8eaff"), float(index % 4) / 5.0)
+		else:
+			particle.color = colors[index % colors.size()] if milestone else accent
 		particle.size = _rng.randf_range(0.65, 1.65)
 		_particles.append(particle)
 
@@ -127,6 +133,9 @@ func _draw() -> void:
 		for particle in _particles:
 			var point: Vector2 = center + particle.velocity * (0.36 + age)
 			var color: Color = Color(particle.color, bloom_left / BLOOM_SECONDS * 0.76)
+			if particle.trail:
+				draw_line(point - particle.velocity.normalized() * (4.0 + particle.size * 4.0),
+					point, Color(color, color.a * 0.56), 1.3, true)
 			draw_circle(point, particle.size, color, true, -1.0, true)
 
 	if timer_visible:
@@ -148,6 +157,13 @@ func _draw_timer(center: Vector2) -> void:
 		var width_px: float = 1.6 if major else 1.0
 		draw_line(joint - direction * length_px, joint + direction * length_px,
 			TIMER_INLAY if major else TIMER_BRASS, width_px, true)
+		if tick % 12 == 0:
+			var tangent: Vector2 = direction.orthogonal()
+			var ornament: Vector2 = joint + direction * 5.5
+			draw_colored_polygon(PackedVector2Array([
+				ornament + direction * 2.8, ornament + tangent * 1.8,
+				ornament - direction * 2.8, ornament - tangent * 1.8,
+			]), Color(TIMER_INLAY, 0.70))
 	if fraction > 0.0:
 		draw_arc(center, radius - 3.0, -PI * 0.5, -PI * 0.5 + TAU * fraction,
 			maxi(2, roundi(TIMER_CURVE_SEGMENTS * fraction)), timer_color, 1.65, true)

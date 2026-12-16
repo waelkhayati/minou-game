@@ -1,5 +1,8 @@
 extends RefCounted
 
+const GALAXY_SHADER: Shader = preload("res://shaders/cosmos_background.gdshader")
+const GALAXY_ATLAS: Texture2D = preload("res://brand/journey_galaxies.png")
+
 const NAMES: Array[String] = ["Nebula", "Sacred", "Abyss", "Prism", "Inferno", "Silver"]
 const BACKGROUNDS: Array[Color] = [
 	Color("#080d19"), Color("#100d0a"), Color("#020d12"),
@@ -33,3 +36,13 @@ static func wave_colors(palette: int) -> Array[Color]:
 static func next_index(previous: int, rng: RandomNumberGenerator) -> int:
 	var index: int = rng.randi_range(0, NAMES.size() - 2)
 	return index + 1 if index >= previous else index
+
+
+static func galaxy_material(index: int) -> ShaderMaterial:
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = GALAXY_SHADER
+	material.set_shader_parameter("galaxy_atlas", GALAXY_ATLAS)
+	material.set_shader_parameter("galaxy_index", index)
+	material.set_shader_parameter("background", BACKGROUNDS[index])
+	material.set_shader_parameter("tint", TINTS[index])
+	return material

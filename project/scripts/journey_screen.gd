@@ -14,14 +14,21 @@ const DiscoveryTutorial = preload("res://scripts/discovery_tutorial.gd")
 const HowToPlay = preload("res://scripts/how_to_play.gd")
 const UniverseArchive = preload("res://scripts/universe_archive.gd")
 const UniverseGallery = preload("res://scripts/universe_gallery.gd")
-const UniverseArt = preload("res://scripts/universe_art.gd")
 const AchievementToast = preload("res://scripts/achievement_toast.gd")
+const Constellations = preload("res://scripts/constellation_catalog.gd")
 const JourneyProgress = preload("res://scripts/journey_progress.gd")
 const JourneyJournal = preload("res://scripts/journey_journal.gd")
-const JourneyIllustrations = preload("res://scripts/journey_illustrations.gd")
 const DailyResonance = preload("res://scripts/daily_resonance.gd")
 
-const HAPTICS_DIALOG_SIZE: Vector2i = Vector2i(304, 190)
+const TUTORIAL_DIALOGUE: Array[String] = [
+	"Hi, I'm Minou! Welcome to my observatory. Pardon the stardust. It gets everywhere.\n\nWatch the two waves. See how they drift apart and curl back together?\n\nWhen they look like one wave, tap. That's your first capture!",
+	"There it is! I still get a little giddy when the waves find each other.\n\nThe closer you tap to the moment they meet, the better your grade.\n\nTry for one Excellent or Perfect. You've got this!",
+	"See that little ring you left behind? Every capture leaves one.\n\nCatch three waves and watch the rings build up. I never get tired of seeing what they turn into.\n\nMissed one? That's okay. The rings you've already made stay with you.",
+	"One more wave has joined us. A little crowded, I know!\n\nYou'll have twelve seconds and three hearts. If you miss or run out of time, you lose a heart.\n\nWatch all three outlines. When they meet, tap once to finish the lesson.",
+]
+const TUTORIAL_POSES: Array[Vector2i] = [
+	Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1),
+]
 const FIRST_VISIBLE_COMBO: int = 2
 const GREAT_PRECISION: float = 0.75
 
@@ -35,8 +42,11 @@ var _gallery_from_result: bool
 var _progress: JourneyProgress = JourneyProgress.new()
 var _daily_date: String
 var _mission_value: int
-var _illustrated_mission: String
-var _missions_at_start: int
+var _mission_score_start: int
+var _active_mission_title: String
+var _run_star_start: int
+var _earned_score_stars: int
+var _earned_daily_stars: int
 var _progress_message: String
 var _live_earned: PackedStringArray
 var _preferences: DiscoveryPreferences = DiscoveryPreferences.new()
@@ -66,6 +76,10 @@ var _shown_best_combo: int
 var _hint_index: int
 var _journey_hints: Array[String]
 
+var _dialogue_lines: PackedStringArray
+var _dialogue_line: int
+var _dialogue_action: String
+
 @onready var _field: ColorRect = %Waves
 @onready var _material: ShaderMaterial = _field.material as ShaderMaterial
 @onready var _background: ColorRect = %Background
@@ -91,15 +105,14 @@ var _journey_hints: Array[String]
 @onready var _difficulty: OptionButton = %Difficulty
 @onready var _difficulty_field: HBoxContainer = %DifficultyField
 @onready var _settings_options: VBoxContainer = %SettingsOptions
-@onready var _settings_links: VBoxContainer = %SettingsLinks
 @onready var _music_volume: HSlider = %MusicVolume
 @onready var _sound_volume: HSlider = %SoundVolume
 @onready var _music_value: Label = %MusicValue
 @onready var _sound_value: Label = %SoundValue
 @onready var _effects_level: OptionButton = %EffectsLevel
 @onready var _save_preferences_timer: Timer = %SavePreferences
-@onready var _haptics: CheckBox = %Haptics
-@onready var _haptics_prompt: ConfirmationDialog = %HapticsPrompt
+@onready var _haptics_row: HBoxContainer = %HapticsRow
+@onready var _haptics: CheckButton = %Haptics
 @onready var _action: Button = %Action
 @onready var _settings_button: Button = %SettingsButton
 @onready var _guide_button: Button = %GuideButton
@@ -112,11 +125,9 @@ var _journey_hints: Array[String]
 @onready var _mission_panel: PanelContainer = %DailyObjective
 @onready var _result_progress: Label = %ResultProgress
 @onready var _result_preview: Button = %ResultUniverse
-@onready var _result_art: UniverseArt = %ResultArt
 
 
 func _ready() -> void:
-	JourneyIllustrations.blend_edges(%DailyObjectiveArt)
 	NavigationIcons.set_action(_pause_button, "Pause")
 	NavigationIcons.set_action(_settings_button, "Settings")
 	add_child(_symphony)
@@ -138,10 +149,11 @@ func _ready() -> void:
 	_identity.gallery_requested.connect(_open_gallery)
 	_result_preview.pressed.connect(_open_result_universe)
 	_cosmos.set_reduced_motion(IdentityMenu.system_reduces_motion())
-	_pad_dialog_action(_haptics_prompt.get_ok_button())
-	_pad_dialog_action(_haptics_prompt.get_cancel_button())
-	_pad_dialog_action(%AboutDialog.get_ok_button())
+	NavigationIcons.set_action(%CloseSettings, "Close settings")
+	%CloseSettings.pressed.connect(_close_settings)
+	%DailyCelebrationTimer.timeout.connect(%DailyCelebration.hide)
 	_card.visibility_changed.connect(_update_hud_visibility)
+	%Panel.item_rect_changed.connect(_position_tutorial_guide)
 	_header.resized.connect(_position_tap_cue)
 	resized.connect(_position_tap_cue)
 	_seed_source.randomize()
@@ -164,15 +176,14 @@ func _ready() -> void:
 	_identity.guide_requested.connect(_open_guide)
 	_identity.settings_requested.connect(_show_menu_settings)
 	_supports_haptics = AndroidHaptics.supported()
-	_haptics.hide()
+	_haptics_row.hide()
 	_haptics.toggled.connect(_toggle_haptics)
-	_haptics_prompt.confirmed.connect(_confirm_haptics)
-	_haptics_prompt.canceled.connect(_skip_haptics)
 	if _supports_haptics:
 		_haptics_preference = AndroidHaptics.load_preference()
 		_sync_haptics()
 	_card.hide()
 	_update_hud_visibility()
+	_symphony.begin(journey.seed, _progress.constellation_equipped(Constellations.Shape.LYRE))
 	_identity.begin_intro(_cosmos.reduced_motion)
 	_refresh()
 	print("MINOU_MVP ready renderer=%s" % RenderingServer.get_current_rendering_method())
@@ -187,6 +198,7 @@ func _show_journey_setup() -> void:
 func _restore_journey_setup() -> void:
 	_result_preview.hide()
 	_result_progress.hide()
+	%ResultConstellation.hide()
 	_card_view = CardView.JOURNEY_SETUP
 	_identity.hide()
 	_title.text = "Journey setup"
@@ -194,8 +206,7 @@ func _restore_journey_setup() -> void:
 	_setup_hint.show()
 	_difficulty_field.show()
 	_settings_options.hide()
-	_settings_links.hide()
-	_haptics.hide()
+	_haptics_row.hide()
 	NavigationIcons.set_action(_action, "Begin journey")
 	_guide_button.show()
 	_settings_button.show()
@@ -208,7 +219,7 @@ func _restore_journey_setup() -> void:
 func _open_journal() -> void:
 	_identity.hide()
 	_card.hide()
-	_journal.open(_progress)
+	_journal.open(_progress, false, true)
 
 
 func _start_daily() -> void:
@@ -220,12 +231,16 @@ func _open_gallery() -> void:
 	_gallery_from_result = false
 	_identity.hide()
 	_card.hide()
+	_gallery.set_constellation_rewards(_progress.constellation_background,
+		_progress.constellation_equipped(Constellations.Shape.CROWN))
 	_gallery.open()
 
 
 func _open_result_universe() -> void:
 	_gallery_from_result = true
 	_card.hide()
+	_gallery.set_constellation_rewards(_progress.constellation_background,
+		_progress.constellation_equipped(Constellations.Shape.CROWN))
 	_gallery.open_record(_result_universe)
 
 
@@ -268,27 +283,32 @@ func _show_settings() -> void:
 	_card_view = CardView.SETTINGS
 	_result_preview.hide()
 	_result_progress.hide()
+	%ResultConstellation.hide()
 	_identity.hide()
 	_title.text = "Settings"
+	%CloseSettings.show()
+	%SettingsTitleSpacer.show()
+	%HapticsHint.hide()
+	if _supports_haptics:
+		_sync_haptics()
+	_action.hide()
 	_detail.hide()
 	_setup_hint.hide()
 	_guide_button.hide()
 	_difficulty_field.hide()
 	_settings_options.show()
-	_settings_links.show()
-	_haptics.visible = _supports_haptics
-	NavigationIcons.set_action(_action, "Back")
-	_action.theme_type_variation = &""
-	_action.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_haptics_row.visible = _supports_haptics
 	_settings_button.hide()
 	_home.hide()
 	%CardNavigation.hide()
 	_card.show()
+	_update_hud_visibility()
 
 
 func _close_settings() -> void:
-	_action.theme_type_variation = &"AstralPrimary"
-	_action.size_flags_horizontal = Control.SIZE_FILL
+	%CloseSettings.hide()
+	%SettingsTitleSpacer.hide()
+	_action.show()
 	_flush_preferences()
 	match _settings_return_view:
 		CardView.JOURNEY_SETUP:
@@ -299,16 +319,18 @@ func _close_settings() -> void:
 			_show_result_card()
 		_:
 			_return_to_menu()
+	_update_hud_visibility()
 
 
 func _return_to_menu() -> void:
+	%DailyCelebrationTimer.stop()
+	%DailyCelebration.hide()
 	_daily_date = ""
 	_achievement_toast.clear()
 	_mission_panel.hide()
 	if _started:
 		var next_seed: int = _seed_source.randi()
 		_choose_next_palette(next_seed)
-		_symphony.suspend()
 		journey.begin(next_seed, journey.preset)
 		_cosmos.reset(next_seed)
 		_visual_time = 0.0
@@ -329,8 +351,8 @@ func _leave_card() -> void:
 
 
 func _process(delta: float) -> void:
-	if _started and not _paused:
-		_symphony.advance(minf(delta, 0.05), journey.streak)
+	var playing: bool = _started and not _paused and journey.phase != WaveJourney.Phase.FINISHED
+	_symphony.advance(minf(delta, 0.05), journey.streak if playing else 0)
 	if _started and not _paused and journey.phase != WaveJourney.Phase.FINISHED:
 		_update_clock()
 		_refresh()
@@ -342,9 +364,9 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED:
 		_flush_preferences()
 		_pause()
-		if not _paused:
-			_symphony.suspend()
+		_symphony.suspend()
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		_symphony.resume(0)
 		_sync_system_motion.call_deferred()
 		if _supports_haptics:
 			_on_return_from_settings.call_deferred()
@@ -366,6 +388,10 @@ func _unhandled_input(input_event: InputEvent) -> void:
 
 
 func _activate_card() -> void:
+	if %TutorialGuide.visible and _dialogue_line + 1 < _dialogue_lines.size():
+		_dialogue_line += 1
+		_show_dialogue_line()
+		return
 	match _card_view:
 		CardView.SETTINGS:
 			_close_settings()
@@ -378,23 +404,27 @@ func _activate_card() -> void:
 			return
 	if _paused:
 		_paused = false
-		_symphony.resume(journey.streak)
 	else:
 		var next_seed: int = _seed_source.randi() if _started else journey.seed
 		var selected_preset: WaveJourney.Preset = _difficulty.selected as WaveJourney.Preset
 		if _started:
 			_choose_next_palette(next_seed)
 		_daily_date = DailyResonance.today()
-		_missions_at_start = _progress.missions_completed(_daily_date)
-		_mission_value = 0
+		_run_star_start = _progress.star_points
+		_mission_value = _progress.daily_capture_progress(_daily_date)
+		_mission_score_start = 0
+		%DailyCelebrationTimer.stop()
+		%DailyCelebration.hide()
 		_live_earned.clear()
 		_achievement_toast.clear()
 		_refresh_mission()
 		_result_universe = {}
 		_result_preview.hide()
 		_result_progress.hide()
+		%ResultConstellation.hide()
 		journey.begin(next_seed, selected_preset)
-		_symphony.begin(next_seed)
+		_symphony.begin(next_seed, _progress.constellation_equipped(Constellations.Shape.LYRE))
+		_cosmos.mothdust = _progress.constellation_equipped(Constellations.Shape.MOTH)
 		_cosmos.reset(next_seed)
 		_visual_time = 0.0
 		print("MINOU_MVP %s seed=%d preset=%s palette=%s" % [
@@ -416,7 +446,6 @@ func _pause() -> void:
 		_refresh()
 		return
 	_paused = true
-	_symphony.suspend()
 	_show_pause_card()
 	_refresh()
 
@@ -430,8 +459,7 @@ func _show_pause_card() -> void:
 	_guide_button.hide()
 	_difficulty_field.hide()
 	_settings_options.hide()
-	_settings_links.hide()
-	_haptics.hide()
+	_haptics_row.hide()
 	NavigationIcons.set_action(_action, "Resume")
 	_settings_button.show()
 	NavigationIcons.set_action(_home, "Skip tutorial" if _tutorial != null else "Return home")
@@ -511,7 +539,6 @@ func _configure_preferences() -> void:
 		_save_preferences_timer.start())
 	_effects_level.item_selected.connect(_set_effects_level)
 	_save_preferences_timer.timeout.connect(_save_preferences)
-	%About.pressed.connect(func() -> void: %AboutDialog.popup_centered(Vector2i(304, 176)))
 	_identity.intro_completed.connect(_on_intro_completed)
 	_guide.tutorial_requested.connect(_replay_tutorial_from_guide)
 
@@ -534,15 +561,13 @@ func _apply_effects_level() -> void:
 	_material.set_shader_parameter("effects_level", _cosmos.effects_level)
 
 
-func _pad_dialog_action(button: Button) -> void:
-	button.theme_type_variation = &"DialogAction"
-
-
 func _update_hud_visibility() -> void:
-	%SetupBackdrop.visible = _card.visible and not _started
+	%SetupBackdrop.set_galaxy(5 if _card_view == CardView.SETTINGS else 0)
+	%SetupBackdrop.visible = _card.visible and not %TutorialGuide.visible and (not _started or _card_view == CardView.SETTINGS or _card_view == CardView.RESULT)
 	var show_hud: bool = _started and not _card.visible
 	_header.visible = show_hud
 	_footer.visible = show_hud
+	%DailyCelebration.visible = show_hud and not %DailyCelebrationTimer.is_stopped()
 
 
 func _on_intro_completed() -> void:
@@ -561,14 +586,15 @@ func _open_tutorial() -> void:
 	_regular_journey = journey
 	_tutorial = DiscoveryTutorial.new()
 	_next_lesson = DiscoveryTutorial.Lesson.DISCOVERY
-	_show_tutorial_card(CardView.LESSON, "Arrival", "Learn to bring the waves together.",
-		"Begin tutorial")
+	_show_tutorial_card(CardView.LESSON, "Arrival", TUTORIAL_DIALOGUE[_next_lesson],
+		"Begin tutorial", TUTORIAL_POSES[_next_lesson])
 
 
 func _begin_lesson() -> void:
+	_set_tutorial_dialogue_visible(false)
 	_tutorial.start_lesson(_next_lesson)
 	journey = _tutorial
-	_symphony.begin(journey.seed)
+	_cosmos.mothdust = false
 	_cosmos.reset(journey.seed)
 	_visual_time = 0.0
 	_started = true
@@ -580,31 +606,65 @@ func _begin_lesson() -> void:
 		DiscoveryTutorial.LESSON_NAMES[_next_lesson], journey.round_data.waves.size()])
 
 
-func _show_tutorial_card(view: CardView, heading: String, instructions: String, action: String) -> void:
+func _show_tutorial_card(view: CardView, heading: String, dialogue: String, action: String,
+		pose: Vector2i) -> void:
 	_card_view = view
 	_identity.hide()
 	_title.text = heading
-	_detail.text = instructions
+	var pose_texture: AtlasTexture = %GuidePose.texture as AtlasTexture
+	var tile_size: Vector2 = pose_texture.atlas.get_size() * 0.5
+	pose_texture.region = Rect2(Vector2(pose) * tile_size, tile_size)
+	_set_tutorial_dialogue_visible(true)
+	_dialogue_lines = dialogue.split("\n\n", false)
+	_dialogue_line = 0
+	_dialogue_action = action
+	_show_dialogue_line()
 	_detail.show()
 	_setup_hint.hide()
 	_guide_button.hide()
 	_difficulty_field.hide()
 	_settings_options.hide()
-	_settings_links.hide()
-	_haptics.hide()
+	_haptics_row.hide()
 	_settings_button.hide()
-	NavigationIcons.set_action(_action, action)
 	NavigationIcons.set_action(_home, "Skip tutorial")
 	_home.visible = view != CardView.TUTORIAL_COMPLETE
 	%CardNavigation.visible = _home.visible
 	_card.show()
 
 
+func _show_dialogue_line() -> void:
+	_detail.text = _dialogue_lines[_dialogue_line]
+	var final_line: bool = _dialogue_line == _dialogue_lines.size() - 1
+	NavigationIcons.set_action(_action, _dialogue_action if final_line else "Next")
+
+
+func _position_tutorial_guide() -> void:
+	var panel: Control = %Panel
+	var pose: TextureRect = %GuidePose
+	# Extend the robe behind the panel so its cropped edge stays covered.
+	pose.global_position = panel.global_position + Vector2(6.0, 20.0 - pose.size.y)
+
+
+func _set_tutorial_dialogue_visible(show_dialogue: bool) -> void:
+	%TutorialGuide.visible = show_dialogue
+	%DialogueShade.visible = show_dialogue
+	if show_dialogue:
+		_position_tutorial_guide()
+	%CardRule.visible = not show_dialogue
+	_card.anchor_top = 0.61 if show_dialogue else 0.0
+	_card.offset_bottom = -28.0 if show_dialogue else 0.0
+	%Panel.custom_minimum_size.x = 337.0 if show_dialogue else 314.0
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if show_dialogue else HORIZONTAL_ALIGNMENT_CENTER
+	_title.add_theme_font_size_override("font_size", 19 if show_dialogue else 27)
+	_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if show_dialogue else HORIZONTAL_ALIGNMENT_CENTER
+	_detail.custom_minimum_size.y = 57.0 if show_dialogue else 0.0
+
+
 func _end_lesson() -> void:
-	_symphony.suspend()
 	if not _tutorial.lesson_passed:
 		_show_tutorial_card(CardView.LESSON, "Try Infinity again",
-			"Capture before time runs out.", "Try again")
+			"Take a breath. Even stars need a second try.\n\nYou have three fresh hearts. Watch all three waves and tap when they meet.",
+			"Try again", TUTORIAL_POSES[_next_lesson])
 		return
 	if _next_lesson == DiscoveryTutorial.Lesson.INFINITY:
 		var earned_first_light: bool = not _preferences.first_light
@@ -614,15 +674,17 @@ func _end_lesson() -> void:
 		_save_preferences()
 		var heading: String = "First Light" if earned_first_light else "Tutorial complete"
 		var action: String = "Back to How to play" if _tutorial_return_to_guide else "Choose difficulty"
-		_show_tutorial_card(CardView.TUTORIAL_COMPLETE, heading, "You completed the tutorial.", action)
+		_show_tutorial_card(CardView.TUTORIAL_COMPLETE, heading, "You did it! Four lessons, and look how far you came from that first little tap.\n\nNow go see what kind of universe you make. I have a feeling it?ll be lovely.",
+			action, Vector2i(0, 0))
 		print("MINOU_DISCOVERY completed first_light=%s" % earned_first_light)
 		return
 	_next_lesson = (_next_lesson + 1) as DiscoveryTutorial.Lesson
 	_show_tutorial_card(CardView.LESSON, DiscoveryTutorial.LESSON_NAMES[_next_lesson],
-		DiscoveryTutorial.LESSON_INSTRUCTIONS[_next_lesson], "Continue")
+		TUTORIAL_DIALOGUE[_next_lesson], "Continue", TUTORIAL_POSES[_next_lesson])
 
 
 func _exit_tutorial() -> void:
+	_set_tutorial_dialogue_visible(false)
 	_save_preferences_timer.stop()
 	_preferences.tutorial_seen = true
 	_save_preferences()
@@ -631,7 +693,6 @@ func _exit_tutorial() -> void:
 	_tutorial = null
 	_started = false
 	_paused = false
-	_symphony.suspend()
 	_cosmos.reset(journey.seed)
 	_visual_time = 0.0
 	if _tutorial_return_to_guide:
@@ -672,49 +733,21 @@ func _sync_system_motion() -> void:
 func _toggle_haptics(enabled: bool) -> void:
 	if enabled and AndroidHaptics.system_state() == AndroidHaptics.State.OFF:
 		_haptics.set_pressed_no_signal(false)
-		_show_haptics_prompt()
-	else:
-		_save_haptics(enabled)
-
-
-func _show_haptics_prompt() -> void:
-	var system_state: AndroidHaptics.State = AndroidHaptics.system_state()
-	if system_state == AndroidHaptics.State.OFF:
-		_haptics_prompt.dialog_text = "Turn on Haptic feedback in Android’s Sound & vibration settings to feel captures."
-		_haptics_prompt.ok_button_text = "Open settings"
-	else:
-		_haptics_prompt.dialog_text = "Feel a light vibration when you capture a wave."
-		_haptics_prompt.ok_button_text = "Enable haptics"
-	_haptics_prompt.popup_centered(HAPTICS_DIALOG_SIZE)
-	print("MINOU_HAPTICS prompt system=%s" % AndroidHaptics.State.find_key(system_state))
-
-
-func _confirm_haptics() -> void:
-	if AndroidHaptics.system_state() != AndroidHaptics.State.OFF:
-		_save_haptics(true)
+		_returning_from_haptics_settings = AndroidHaptics.open_system_settings()
+		%HapticsHint.show()
 		return
-	_returning_from_haptics_settings = true
-	if AndroidHaptics.open_system_settings():
-		print("MINOU_HAPTICS opened Android sound settings")
-	else:
-		_returning_from_haptics_settings = false
-		_haptics_prompt.dialog_text = "On your phone, open Settings → Sound & vibration → Haptic feedback."
-		_haptics_prompt.popup_centered.call_deferred(HAPTICS_DIALOG_SIZE)
+	%HapticsHint.hide()
+	_save_haptics(enabled)
 
 
 func _on_return_from_settings() -> void:
 	if _returning_from_haptics_settings:
 		_returning_from_haptics_settings = false
 		if AndroidHaptics.system_state() == AndroidHaptics.State.ON:
+			%HapticsHint.hide()
 			_save_haptics(true)
-		else:
-			_show_haptics_prompt()
-	else:
-		_sync_haptics()
-
-
-func _skip_haptics() -> void:
-	_save_haptics(false)
+			return
+	_sync_haptics()
 
 
 func _save_haptics(enabled: bool) -> void:
@@ -948,38 +981,85 @@ func _update_combo_display(show_combo: bool, bloom: float, color: Color, grade_s
 
 func _update_mission(captured: bool, precision: float) -> void:
 	var completed: int = _progress.missions_completed(_daily_date)
-	if completed >= DailyResonance.MISSIONS.size():
+	if completed >= DailyResonance.TASKS_PER_DAY:
 		return
 	var mission: Array = DailyResonance.mission_for(_daily_date, completed)
+	var excellent: bool = captured and precision >= WaveJourney.EXCELLENT_PRECISION
+	var perfect: bool = captured and precision >= WaveJourney.PERFECT_PRECISION
+	var full_hearts: bool = journey.lives == WaveJourney.STARTING_LIVES
+	var wave_count: int = journey.round_data.waves.size()
 	match mission[2]:
-		"captures":
-			_mission_value += int(captured)
+		"daily_excellent":
+			if excellent:
+				_mission_value += 1
+				_progress.note_daily_capture(_daily_date, int(mission[3]))
 		"perfect":
-			_mission_value += int(captured and precision >= WaveJourney.PERFECT_PRECISION)
+			_mission_value += int(perfect)
+		"excellent":
+			_mission_value += int(excellent)
 		"combo":
-			_mission_value = _mission_value + 1 if captured and precision >= WaveJourney.EXCELLENT_PRECISION else 0
+			_mission_value = _mission_value + 1 if excellent else 0
+		"flawless_score":
+			_mission_value = journey.score - _mission_score_start if full_hearts else 0
+		"perfect_chain":
+			_mission_value = _mission_value + 1 if perfect else 0
+		"flawless_captures":
+			_mission_value = _mission_value + int(captured) if full_hearts else 0
+		"last_heart":
+			_mission_value += int(captured and journey.lives == 1)
+		"late":
+			_mission_value += int(captured and journey.round_data.deadline - journey.age <= 1.0)
+		"four_waves":
+			_mission_value += int(captured and wave_count >= 4)
+		"six_excellent":
+			_mission_value += int(excellent and wave_count >= 6)
+		"eight_perfect":
+			_mission_value += int(perfect and wave_count >= 8)
+		"expert":
+			_mission_value += int(captured and journey.preset == WaveJourney.Preset.EXPERT)
+		"master_excellent":
+			_mission_value += int(excellent and journey.preset == WaveJourney.Preset.MASTER)
+		"classic_perfect":
+			_mission_value += int(perfect and journey.preset == WaveJourney.Preset.CLASSIC)
+		"score":
+			_mission_value = journey.score - _mission_score_start
+		"great_chain":
+			_mission_value = _mission_value + 1 if captured and precision >= GREAT_PRECISION else 0
+		"two_perfect":
+			_mission_value += int(perfect and wave_count == 2)
+		"last_heart_chain":
+			_mission_value = _mission_value + 1 if excellent and journey.lives == 1 else 0
+		"early":
+			_mission_value += int(captured and journey.age <= 3.0)
 	if _mission_value >= int(mission[3]):
-		_progress.complete_mission(_daily_date)
+		if mission[2] != "daily_excellent":
+			_progress.complete_mission(_daily_date)
 		_mission_value = 0
+		_mission_score_start = journey.score
+		%DailyCelebrationLine.text = "%s! You did it." % mission[0]
+		if completed + 1 == DailyResonance.TASKS_PER_DAY:
+			%DailyCelebrationLine.text = "All three goals! You shine."
+		%DailyCelebrationTimer.start()
+		%DailyCelebration.show()
 	_refresh_mission()
 
 
 func _refresh_mission() -> void:
 	var completed: int = _progress.missions_completed(_daily_date)
-	_mission_panel.visible = completed < DailyResonance.MISSIONS.size()
+	_mission_panel.visible = completed < DailyResonance.TASKS_PER_DAY
 	if _mission_panel.visible:
 		var mission: Array = DailyResonance.mission_for(_daily_date, completed)
 		%DailyObjectiveTitle.text = mission[0]
-		if _illustrated_mission != mission[0]:
-			_illustrated_mission = mission[0]
-			%DailyObjectiveArt.texture = JourneyIllustrations.illustration(_illustrated_mission)
-			var accent: Color = JourneyIllustrations.accent(_illustrated_mission)
+		if _active_mission_title != mission[0]:
+			_active_mission_title = mission[0]
+			var accent: Color = DailyResonance.ACCENTS[completed]
 			var panel: StyleBoxTexture = _mission_panel.get_theme_stylebox("panel").duplicate() as StyleBoxTexture
 			panel.modulate_color = Color.WHITE.lerp(accent, 0.22)
 			_mission_panel.add_theme_stylebox_override("panel", panel)
 			%DailyObjectiveTitle.add_theme_color_override("font_color", accent)
 			%DailyObjectiveProgress.add_theme_color_override("font_color", accent)
-		%DailyObjectiveHint.text = mission[1]
+		var needs_restart: bool = mission[2] in ["flawless_score", "flawless_captures"] and journey.lives < WaveJourney.STARTING_LIVES
+		%DailyObjectiveHint.text = "Start a new journey to try with all three hearts." if needs_restart else mission[1]
 		%DailyObjectiveProgress.text = "%d / %d" % [_mission_value, mission[3]]
 	_position_tap_cue.call_deferred()
 
@@ -1003,38 +1083,47 @@ func _show_result() -> void:
 			push_warning("Could not archive the completed universe (%s)." % error_string(result))
 	if not _daily_date.is_empty():
 		_progress.note_daily_score(_daily_date, journey.score)
+	var before_score: int = _progress.star_points
+	_earned_daily_stars = maxi(0, before_score - _run_star_start)
 	_progress_message = _progress.finish_run(journey, CosmosPalette.NAMES[_palette],
 		Symphony.NAMES[_symphony.soundscape], not _result_universe.is_empty(), _live_earned)
-	if not _daily_date.is_empty():
-		var cleared: int = _progress.missions_completed(_daily_date) - _missions_at_start
-		if cleared > 0:
-			if not _progress_message.is_empty():
-				_progress_message += "\n"
-			_progress_message += "Daily objectives cleared · %d" % cleared
+	_earned_score_stars = _progress.star_points - before_score
+	var completed: int = Constellations.completed_shapes(_progress.star_points)
+	if completed > Constellations.completed_shapes(_run_star_start):
+		_progress_message = "%s unlocked" % Constellations.REWARDS[completed - 1]
 	_symphony.finish(journey.hits > 0)
-	_show_result_card()
+	_show_result_card(true)
 	print("MINOU_MVP result hits=%d score=%d lives=%d" % [journey.hits, journey.score, journey.lives])
 
 
-func _show_result_card() -> void:
+func _show_result_card(animate: bool = false) -> void:
 	_card_view = CardView.RESULT
 	_identity.hide()
-	_title.text = "You lost"
+	_title.text = "Journey complete"
 	_result_progress.text = _progress_message
 	_result_progress.visible = not _progress_message.is_empty()
 	_result_preview.visible = not _result_universe.is_empty()
-	_result_art.set_record(_result_universe)
-	_detail.text = "Score %d · Captures %d" % [journey.score, journey.hits]
-	_detail.show()
+	%ResultScore.text = str(journey.score)
+	_detail.text = "Score %d" % journey.score
+	_detail.visible = _result_universe.is_empty()
+	%ResultConstellation.show()
+	var rows: PackedStringArray = ["From your score  +%d" % _earned_score_stars]
+	if Constellations.completed_stars(_progress.star_points) > Constellations.completed_stars(_run_star_start):
+		rows.append("A new star lights up")
+	if _earned_daily_stars > 0:
+		rows.append("Daily Resonance  +%d" % _earned_daily_stars)
+	%ResultStarBreakdown.text = "\n".join(rows)
 	_setup_hint.hide()
 	_guide_button.hide()
 	NavigationIcons.set_action(_action, "Play again")
 	_difficulty_field.show()
 	_settings_options.hide()
-	_settings_links.hide()
-	_haptics.hide()
+	_haptics_row.hide()
 	_settings_button.show()
 	NavigationIcons.set_action(_home, "Return home")
 	_home.show()
 	%CardNavigation.show()
 	_card.show()
+	_update_hud_visibility()
+	%ResultStarMeter.show_points(_run_star_start if animate else _progress.star_points,
+		_progress.star_points, animate and not _cosmos.reduced_motion)

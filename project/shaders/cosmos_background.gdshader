@@ -7,6 +7,7 @@ uniform float galaxy_clock = 0.0;
 uniform vec4 background : source_color = vec4(0.031, 0.051, 0.098, 1.0);
 uniform vec4 tint : source_color = vec4(0.388, 0.400, 0.945, 1.0);
 uniform vec2 viewport_size = vec2(365.0, 650.0);
+uniform float corner_radius = 0.0;
 uniform float intensity = 0.09;
 uniform float nebula_light = 1.0;
 uniform float timer_vignette = 0.0;
@@ -46,5 +47,11 @@ void fragment() {
 	float safe_hud = smoothstep(0.02, 0.26, min(UV.y, 1.0 - UV.y));
 	float art_light = mix(0.34, 0.83, safe_center) * mix(0.38, 1.0, illumination) * mix(0.64, 1.0, safe_hud);
 	color = (color + painted * art_light) * (1.0 - vignette);
-	COLOR = vec4(color * (1.0 - timer_shade), 1.0);
+	float alpha = 1.0;
+	if (corner_radius > 0.0) {
+		vec2 edge = abs(centered) * viewport_size - (viewport_size * 0.5 - vec2(corner_radius));
+		float distance_to_corner = length(max(edge, vec2(0.0))) - corner_radius;
+		alpha = 1.0 - smoothstep(-1.0, 0.0, distance_to_corner);
+	}
+	COLOR = vec4(color * (1.0 - timer_shade), alpha);
 }

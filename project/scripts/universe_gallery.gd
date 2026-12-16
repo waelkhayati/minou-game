@@ -6,6 +6,12 @@ const UniverseArt = preload("res://scripts/universe_art.gd")
 const UniverseArchive = preload("res://scripts/universe_archive.gd")
 const UniverseExport = preload("res://scripts/universe_export.gd")
 const NavigationIcons = preload("res://scripts/menu_button.gd")
+const Constellations = preload("res://scripts/constellation_catalog.gd")
+const REGAL_FRAME: Texture2D = preload("res://brand/regal_universe_frame.svg")
+const GALLERY_SKY: Texture2D = preload("res://brand/my_universes_sky.png")
+const MOONLIT_SKY: Texture2D = preload("res://brand/moonlit_archive.png")
+const EMBER_SKY: Texture2D = preload("res://brand/emberlight_den.png")
+const AURORA_SKY: Texture2D = preload("res://brand/aurora_deep.png")
 const FavoriteStarScript = preload("res://scripts/universe_favorite_star.gd")
 const PAGE_SIZE: int = 12
 const SORT_LABELS: Array[String] = ["Recent", "Score", "Precision", "Name"]
@@ -23,6 +29,7 @@ var _viewing_art: bool
 var _exporting: bool
 var _favorites_only: bool
 var _is_favorite: bool
+var _regal: bool
 
 @onready var _frame: VBoxContainer = %Frame
 @onready var _heading: Label = %Heading
@@ -60,6 +67,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _ready() -> void:
+	_update_art_frames()
 	ScrollHint.attach(_scroll)
 	ScrollHint.attach(%DetailScroll)
 	NavigationIcons.set_action(_back, "Back")
@@ -85,6 +93,43 @@ func _ready() -> void:
 	_export_options.confirmed.connect(_export_png)
 	%RemoveUniverse.pressed.connect(_confirm_delete)
 	_delete.confirmed.connect(_delete_selected)
+
+
+static func constellation_background(index: int) -> Texture2D:
+	match index:
+		Constellations.Shape.SWAN:
+			return MOONLIT_SKY
+		Constellations.Shape.FOX:
+			return EMBER_SKY
+		Constellations.Shape.LEVIATHAN:
+			return AURORA_SKY
+		_:
+			return GALLERY_SKY
+
+
+func set_constellation_rewards(background: int, regal: bool) -> void:
+	$DeepSpace.texture = constellation_background(background)
+	if _regal != regal:
+		_regal = regal
+		_update_art_frames()
+
+
+func _update_art_frames() -> void:
+	for frame: PanelContainer in [_art.get_parent(), _fullscreen.get_parent()]:
+		frame.remove_theme_stylebox_override("panel")
+		var base: StyleBoxTexture = frame.get_theme_stylebox("panel") as StyleBoxTexture
+		var border: StyleBoxTexture = _regal_style(base) if _regal else base.duplicate()
+		for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			border.set_content_margin(side, 4.0)
+		frame.add_theme_stylebox_override("panel", border)
+
+
+func _regal_style(base: StyleBoxTexture) -> StyleBoxTexture:
+	var border: StyleBoxTexture = base.duplicate()
+	border.texture = REGAL_FRAME
+	border.region_rect = Rect2(Vector2.ZERO, REGAL_FRAME.get_size())
+	border.modulate_color = Color.WHITE
+	return border
 
 
 func open() -> void:
@@ -201,8 +246,13 @@ func _add_tile(record: Dictionary) -> void:
 	if record.get("favorite", false):
 		tile.accessibility_name += ", favorite"
 	_items.add_child(tile)
+	if _regal:
+		for state: String in ["normal", "hover", "pressed"]:
+			var base: StyleBoxTexture = tile.get_theme_stylebox(state) as StyleBoxTexture
+			tile.add_theme_stylebox_override(state, _regal_style(base))
 
 	var art: UniverseArt = UniverseArt.new()
+	art.corner_radius = 8.0
 	art.set_record(record)
 	tile.add_child(art)
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -232,8 +282,10 @@ func _add_tile(record: Dictionary) -> void:
 		star.set_script(FavoriteStarScript)
 		tile.add_child(star)
 		star.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		star.position = Vector2(-34.0, 8.0)
-		star.size = Vector2(24.0, 24.0)
+		star.offset_left = -28.0
+		star.offset_right = -4.0
+		star.offset_top = 5.0
+		star.offset_bottom = 29.0
 		star.call("set_favorite", true)
 
 

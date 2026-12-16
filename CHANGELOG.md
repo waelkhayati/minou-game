@@ -88,3 +88,49 @@ V0.1 slider rejected; V0.2 single tap approved; V0.3 randomized wave geometry; V
 2026-12-14 — Minou 1.8.4 fixes touch scrolling that starts on buttons in the guide, gallery, or journal. A swipe cancels the pending button tap. The Windows touch regression covered guide buttons and dynamically created gallery tiles.
 
 2026-12-14 — Minou 1.8.5 opens with the spinning O, synchronizes its contours before the bloom, and reveals the lettering once. The timer uses a permanent engraved brass frame with a draining inlay. Windows Vulkan, OpenGL, and gameplay regressions passed.
+
+2026-12-14 — Minou 1.8.6 adds a soft home-screen vignette that fades in with the observatory backdrop.
+
+2026-12-14 — Minou 1.8.7 introduces the approved observatory guide portrait alongside the illustrated Daily Resonance mission. The Windows journal test passed.
+
+2026-12-14 — Minou 1.8.8 makes the observatory guide the written narrator for all four tutorial lessons, the Infinity retry, and First Light. Lesson cards use four poses from the approved sheet. See [tutorial verification](tests/README.md#tutorial-guide).
+
+2026-12-14 — Minou 1.8.9 presents the tutorial guide as transparent character cutouts over a dimmed playfield. Her spoken lines appear as attributed written dialogue.
+
+2026-12-14 — Minou 1.8.10 stages tutorial conversations with a bottom dialogue panel, overlapping character art, an attached speaker tag, and one line at a time.
+
+2026-12-14 — Minou 1.8.11 layers the guide behind the dialogue panel so its frame covers the cropped hem.
+
+2026-12-14 — Minou 1.8.12 displays the three Daily Resonance tasks in separate cards with individual status labels. Removed task artwork from the journal and gameplay objective.
+
+2026-12-14 — Minou 1.8.13 gives My universes, How to play, My journey, and Settings distinct galaxy backdrops. Universe previews and PNGs use the recorded gameplay palette's galaxy. Tightened artwork framing, darkened Save and Delete, moved gold favorite stars to the right, removed the star and heart dashes and wordmark glints, and replaced Settings' About and Back buttons with a header close control.
+
+2026-12-14 — Minou 1.8.14 labels Records streak goals with the saved best and explains qualifying captures, streak breaks, and when the record updates. Settings uses a standalone X icon.
+
+2026-12-14 — Minou 1.8.15 shows the observatory guide beside a short dialogue banner when a daily task is completed. A separate line celebrates finishing all three tasks.
+
+2026-12-14 — Minou 1.8.16 softens the observatory guide's lower edge in the daily task completion banner.
+
+2026-12-14 — Minou 1.8.17 gives How to play a bespoke celestial chart background owned by the guide scene.
+
+2026-12-14 — Minou 1.8.18 gives My universes a bespoke teal observatory background owned by the gallery scene.
+
+2026-12-14 — Minou 1.8.19 centers the Settings header and replaces the boxed haptics control and prompt with one astral switch. Enabling it while Android haptics is disabled opens Android sound settings.
+
+2026-12-14 — Minou 1.8.20 separates the Haptics label from the switch and aligns it with the other Settings labels.
+
+2026-12-14 — Minou 1.8.21 applies Wael’s 20% pace increase to Classic, Expert, and Master regular rounds. Daily Resonance now uses the approved order: fifty Excellent-or-better captures in a journey, five consecutive Excellent-or-better captures, and 10,000 points earned after the final objective activates with all three hearts intact. Existing daily completions carry through the local date.
+
+2026-12-14 — Minou 1.8.22 names the observatory guide Minou and expands her written dialogue for all four tutorial lessons, the Infinity retry, and First Light. Her daily celebrations use the same voice.
+
+2026-12-14 — Minou 1.8.23 seats Minou’s daily celebration portrait on a faceted astral pedestal aligned with the dialogue frame. The portrait keeps a clean silhouette.
+
+2026-12-14 — Minou 1.9.0 adds the Swan constellation, an animated results meter with score and daily contributions, and the equippable Moonlit Archive gallery background. The score halo, new celestial artwork, richer shared gold frames, and engraved timer details bring the approved mockup into the game.
+
+2026-12-14 — Minou 1.9.1 expands Stars into a six-constellation atlas, adding the Moth, Fox, Lyre, Leviathan, and Crown. Each constellation has one more star than the last, and each star increases the cost by 100 points across the atlas. Each constellation unlocks an equippable cosmetic.
+
+2026-12-15 — Minou 1.9.2 keeps ambient music playing between screens, fades between soundscapes, hides upcoming constellations, and fits Minou's portrait inside a dedicated Daily frame. Daily Resonance now draws three tasks per local day from 200 variants in five challenge families. The bank includes 20 Excellent-or-better captures within one run and 50 across runs, with across-run progress saved locally.
+
+2026-12-15 — Minou 1.9.3 expands Daily Resonance to 20 challenge types with 10 variants each, adding timing, preset, wave-count, streak, heart-state, and scoring objectives.
+
+2026-12-15 — Minou 1.9.4 updates the launcher icon with sapphire wave rings, a gold astral frame, and a midnight-violet background. The Android export uses dedicated adaptive foreground and background layers.

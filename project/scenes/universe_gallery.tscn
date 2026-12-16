@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/universe_gallery.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/universe_art.gd" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/astral_backdrop.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://brand/my_universes_sky.png" id="3"]
 [ext_resource type="Script" path="res://scripts/universe_favorite_star.gd" id="4"]
 
 [node name="UniverseGallery" type="Control"]
@@ -15,7 +15,17 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 
-[node name="DeepSpace" parent="." instance=ExtResource("3")]
+[node name="DeepSpace" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Frame" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
@@ -163,6 +173,7 @@ custom_minimum_size = Vector2(0, 248)
 size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("2")
+corner_radius = 10.0
 
 [node name="ArtControls" type="HBoxContainer" parent="Frame/GalleryDetail/DetailScroll/Details"]
 layout_mode = 2
@@ -275,6 +286,7 @@ custom_minimum_size = Vector2(0, 260)
 size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("2")
+corner_radius = 10.0
 
 [node name="CloseFullscreen" type="Button" parent="Fullscreen"]
 unique_name_in_owner = true

@@ -21,6 +21,7 @@ class Voice:
 	var age: float
 	var layer: int
 	var decays: bool
+	var transition_end: float = INF
 
 
 var _samples: Array[AudioStreamWAV]
@@ -82,17 +83,24 @@ func update_mix(seconds: float, layer_gains: PackedFloat32Array, duck: float) ->
 	for index in range(_voices.size() - 1, -1, -1):
 		var voice: Voice = _voices[index]
 		voice.age += seconds
-		if voice.age >= voice.duration:
+		if voice.age >= minf(voice.duration, voice.transition_end):
 			voice.player.stop()
 			voice.player.queue_free()
 			_voices.remove_at(index)
 			continue
 		var attack: float = minf(1.0, voice.age / voice.attack)
 		var release: float = minf(1.0, (voice.duration - voice.age) / 0.16)
+		release = minf(release, (voice.transition_end - voice.age) / 1.5)
 		var decay: float = exp(-2.7 * voice.age / voice.duration) if voice.decays else 1.0
 		var layer_gain: float = 1.0 if voice.layer < 0 else layer_gains[voice.layer]
 		voice.player.volume_db = linear_to_db(maxf(0.0001,
 			voice.gain * attack * release * decay * layer_gain))
+
+
+func fade_out_music() -> void:
+	for voice in _voices:
+		if voice.layer >= 0:
+			voice.transition_end = minf(voice.transition_end, voice.age + 1.5)
 
 
 func silence() -> void:

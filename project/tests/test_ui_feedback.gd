@@ -15,7 +15,9 @@ func _run() -> void:
 	root.add_child(screen)
 	await process_frame
 
-	var haptics: CheckBox = screen.get_node("%Haptics") as CheckBox
+	var haptics: CheckButton = screen.get_node("%Haptics") as CheckButton
+	var symphony: Node = screen.get("_symphony")
+	_check(symphony.get("_playing"), "ambient music starts before gameplay")
 	var hint: RichTextLabel = screen.get_node("%SetupHint") as RichTextLabel
 	var identity: Control = screen.get_node("%Identity") as Control
 	var guide: Control = screen.get_node("%HowToPlay") as Control
@@ -49,7 +51,7 @@ func _run() -> void:
 		"combo labels use dark relief")
 	_check(not haptics.is_visible_in_tree(),
 		"preference controls stay hidden on initial screen")
-	_check(not screen.get_node("%HapticsPrompt").visible, "haptics prompt does not interrupt first launch")
+	_check(screen.get_node_or_null("%HapticsPrompt") == null, "haptics only uses the Settings switch")
 
 	identity.call("show_menu", false)
 	var home_guide: Button = identity.get_node("%HowToPlay") as Button
@@ -87,9 +89,9 @@ func _run() -> void:
 	_check(not hint.is_visible_in_tree(), "the rotating hint stays in journey setup")
 	_check(screen.get_node_or_null("%ContextualHints") == null and screen.get_node_or_null("%ReducedMotion") == null,
 		"Settings has no hint or reduced motion control")
-	action_button.emit_signal("pressed")
+	screen.get_node("%CloseSettings").pressed.emit()
 	_check(hint.is_visible_in_tree() and hint.get_parsed_text() == first_hint and not haptics.is_visible_in_tree(),
-		"Settings Back returns to setup without advancing the hint")
+		"Settings X returns to setup without advancing the hint")
 	for expected in ["Perfect starts at 97%", "adds 5%, up to ×2", "Combo ×2", "Tap when the waves align"]:
 		home_button.pressed.emit()
 		begin_button.pressed.emit()
@@ -105,6 +107,7 @@ func _run() -> void:
 
 	screen.set("_last_tick", Time.get_ticks_usec())
 	screen.call("_pause")
+	_check(symphony.get("_playing"), "pause retains the ambient score")
 	_check(action_button.text == "Resume" and action_button.icon == null, "Resume is text-only")
 	action_button.pressed.emit()
 	_check(not screen.get_node("%Card").visible and not screen.get("_paused"), "Resume returns to the active run")
@@ -123,13 +126,16 @@ func _run() -> void:
 	_check(screen.get_node("%Identity").is_visible_in_tree()
 		and not screen.get_node("%Card").is_visible_in_tree(), "pause Return home opens the identity menu")
 
+	_check(symphony.get("_playing"), "returning home retains the ambient score")
+	symphony.call("finish", true)
+	_check(symphony.get("_playing"), "the result cadence plays over continuing ambient music")
 	screen.call("_show_result_card")
 	_check(settings_button.is_visible_in_tree() and home_button.is_visible_in_tree(),
 		"result screen provides Settings and Return home")
 	_check(not haptics.is_visible_in_tree(), "haptics control stays hidden on results")
 	settings_button.emit_signal("pressed")
 	action_button.emit_signal("pressed")
-	_check(screen.get_node("%Title").text == "You lost", "Settings Back restores results")
+	_check(screen.get_node("%Title").text == "Journey complete", "Settings X restores results")
 
 	screen.queue_free()
 	await process_frame

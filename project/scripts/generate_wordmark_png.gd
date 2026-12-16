@@ -6,27 +6,6 @@ const CANVAS_SIZE: Vector2i = Vector2i(1080, 390)
 const FONT_SIZE: int = 210
 
 
-class Glints extends Control:
-	func _draw() -> void:
-		for position in [
-			Vector2(94.0, 113.0),
-			Vector2(312.0, 105.0),
-			Vector2(535.0, 113.0),
-			Vector2(972.0, 113.0),
-		]:
-			draw_circle(position, 8.0, Color(1.0, 0.70, 0.32, 0.20))
-			draw_line(position - Vector2(12.0, 0.0), position + Vector2(12.0, 0.0),
-				Color("#fff0c8"), 1.7, true)
-			draw_line(position - Vector2(0.0, 12.0), position + Vector2(0.0, 12.0),
-				Color("#fff0c8"), 1.7, true)
-			draw_colored_polygon(PackedVector2Array([
-				position + Vector2(0.0, -7.0),
-				position + Vector2(2.0, 0.0),
-				position + Vector2(0.0, 7.0),
-				position + Vector2(-2.0, 0.0),
-			]), Color("#fff7df"))
-
-
 func _initialize() -> void:
 	call_deferred("_generate")
 
@@ -45,11 +24,6 @@ func _generate() -> void:
 		["U", 921.0, 270.0],
 	]:
 		_add_letter(viewport, str(letter_data[0]), float(letter_data[1]), float(letter_data[2]))
-
-	var glints: Glints = Glints.new()
-	glints.size = CANVAS_SIZE
-	glints.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	viewport.add_child(glints)
 
 	await process_frame
 	await RenderingServer.frame_post_draw

@@ -107,6 +107,23 @@ func generate(hits: int, tolerance: int, previous_count: int, rng: RandomNumberG
 	difficulty = feature_weight * pow(0.55 / window_duration, 0.7) * (1.0 + intensity * 0.3)
 
 
+func apply_pace(pace: float) -> void:
+	assert(pace > 0.0)
+	deadline /= pace
+	span /= pace
+	window_duration /= pace
+	for index in range(meetings.size()):
+		meetings[index] /= pace
+	# Motion is measured in round seconds. Keep each wave's shape and scoring
+	# window identical at the corresponding point in the faster timeline.
+	for wave in waves:
+		wave.rotation *= pace
+		wave.frequency *= pace
+		wave.amplitude *= pace
+		wave.radial *= pace
+		wave.harmonic *= pace
+
+
 func motion_at(age: float) -> float:
 	var last_index: int = meetings.size() - 1
 	if age <= meetings[0]:

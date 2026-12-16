@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 120 120">
+<defs><radialGradient id="sky"><stop stop-color="#31245c"/><stop offset="1" stop-color="#090a1b"/></radialGradient></defs>
+<path d="M0 0h120v120H0Z" fill="url(#sky)"/>
+<path d="M15 89Q37 96 47 98m25-76q16 3 31 16" fill="none" stroke="#65549b" stroke-width="1" opacity=".55"/>
+<g fill="#a6a6e0"><circle cx="34" cy="37" r=".6"/><circle cx="88" cy="33" r=".7"/><circle cx="31" cy="82" r=".65"/><circle cx="86" cy="86" r=".8"/></g>
+</svg>

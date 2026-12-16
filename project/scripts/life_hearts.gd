@@ -57,7 +57,6 @@ func _draw_heart(center: Vector2, heart_scale: float, color: Color, filled: bool
 	else:
 		draw_colored_polygon(OUTLINE, Color("#160f20"))
 		draw_polyline(OUTLINE, color, 1.1, true)
-		draw_line(Vector2(-4, 0), Vector2(4, 0), Color(color, 0.62), 1.0, true)
 	draw_set_transform(Vector2.ZERO)
 
 

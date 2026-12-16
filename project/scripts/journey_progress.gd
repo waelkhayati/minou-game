@@ -2,15 +2,22 @@ extends RefCounted
 
 const WaveJourney = preload("res://scripts/wave_journey.gd")
 const Achievements = preload("res://scripts/journey_achievements.gd")
+const Constellations = preload("res://scripts/constellation_catalog.gd")
 const DailyResonance = preload("res://scripts/daily_resonance.gd")
 const PATH: String = "user://journey-v1.cfg"
 const FORMAT_VERSION: int = 1
+const CONSTELLATION_CURVE_VERSION: int = 1
 const CHART_LENGTH: int = 20
+const DAILY_STAR_POINTS: int = 60
+const DAILY_SWEEP_BONUS: int = 90
 
 var path: String = PATH
 var metrics: Dictionary = {}
 var records: Dictionary = {}
 var daily: Dictionary = {}
+var star_points: int
+var constellation_background: int = -1
+var _equipped_effects: Array[int]
 var _pairings: Dictionary = {}
 var _live_awards: Dictionary = {}
 var _archive_imported: bool
@@ -28,6 +35,19 @@ func load_from_disk() -> void:
 	metrics = _read_dictionary(config, "metrics")
 	records = _read_dictionary(config, "records")
 	daily = _read_dictionary(config, "daily")
+	var saved_points: int = int(config.get_value("journey", "star_points", 0))
+	if config.get_value("journey", "constellation_curve", 0) == 0:
+		saved_points = Constellations.migrate_swan_points(saved_points)
+	star_points = clampi(saved_points, 0, Constellations.TOTAL)
+	var previous_background: int = Constellations.Shape.SWAN if config.get_value("journey", "moonlit_archive", false) == true else -1
+	var background: int = int(config.get_value("journey", "constellation_background", previous_background))
+	constellation_background = background if Constellations.is_background(background) and constellation_unlocked(background) else -1
+	_equipped_effects.clear()
+	var effects: Variant = config.get_value("journey", "constellation_effects", [])
+	if effects is Array:
+		for value: Variant in effects:
+			if value is int and constellation_unlocked(value) and not Constellations.is_background(value) and value not in _equipped_effects:
+				_equipped_effects.append(value)
 	_pairings = _read_dictionary(config, "pairings")
 	_live_awards = _read_dictionary(config, "live_awards")
 	_archive_imported = config.get_value("journey", "archive_imported", false) == true
@@ -41,6 +61,10 @@ func save() -> Error:
 	config.set_value("journey", "metrics", metrics)
 	config.set_value("journey", "records", records)
 	config.set_value("journey", "daily", daily)
+	config.set_value("journey", "star_points", star_points)
+	config.set_value("journey", "constellation_curve", CONSTELLATION_CURVE_VERSION)
+	config.set_value("journey", "constellation_background", constellation_background)
+	config.set_value("journey", "constellation_effects", _equipped_effects)
 	config.set_value("journey", "pairings", _pairings)
 	config.set_value("journey", "live_awards", _live_awards)
 	config.set_value("journey", "archive_imported", _archive_imported)
@@ -142,6 +166,7 @@ func finish_run(journey: WaveJourney, palette: String, soundscape: String, colle
 	var best: Dictionary = records.get(preset, {})
 	var score_best: bool = journey.score > int(best.get("score", 0))
 	var combo_best: bool = journey.best_excellent_streak >= 2 and journey.best_excellent_streak > int(best.get("combo", 0))
+	star_points = mini(Constellations.TOTAL, star_points + star_points_for_score(journey.score))
 	_track_record(preset, journey.score, journey.hits, journey.best_excellent_streak, precision)
 	_observe_run(journey.score, journey.hits, journey.best_streak, journey.best_excellent_streak, precision)
 	_observe_pair(palette, soundscape)
@@ -177,13 +202,60 @@ func finish_run(journey: WaveJourney, palette: String, soundscape: String, colle
 func missions_completed(date: String) -> int:
 	var entry: Dictionary = daily.get(date, {})
 	# The earlier single-mission release stored one completion as a boolean.
-	return clampi(int(entry.get("completed", int(entry.get("complete", false)))), 0, DailyResonance.MISSIONS.size())
+	return clampi(int(entry.get("completed", int(entry.get("complete", false)))), 0, DailyResonance.TASKS_PER_DAY)
+
+
+static func star_points_for_score(score: int) -> int:
+	return mini(100, floori(maxi(0, score) / 120.0))
+
+
+func constellation_unlocked(index: int) -> bool:
+	return index >= 0 and index < Constellations.completed_shapes(star_points)
+
+
+func constellation_equipped(index: int) -> bool:
+	return constellation_background == index if Constellations.is_background(index) else index in _equipped_effects
+
+
+func toggle_constellation_reward(index: int) -> void:
+	if not constellation_unlocked(index):
+		return
+	if Constellations.is_background(index):
+		constellation_background = -1 if constellation_background == index else index
+	elif index in _equipped_effects:
+		_equipped_effects.erase(index)
+	else:
+		_equipped_effects.append(index)
+	_save_or_warn()
+
+
+func daily_capture_progress(date: String) -> int:
+	var entry: Dictionary = daily.get(date, {})
+	return int(entry.get("capture_progress", 0))
+
+
+func note_daily_capture(date: String, target: int) -> void:
+	var value: int = daily_capture_progress(date) + 1
+	if value >= target:
+		complete_mission(date)
+		return
+	var entry: Dictionary = daily.get(date, {})
+	entry["capture_progress"] = value
+	daily[date] = entry
+	_save_or_warn()
 
 
 func complete_mission(date: String) -> void:
+	var previous: int = missions_completed(date)
+	var total: int = DailyResonance.TASKS_PER_DAY
+	if previous >= total:
+		return
 	var entry: Dictionary = daily.get(date, {})
-	entry["completed"] = mini(missions_completed(date) + 1, DailyResonance.MISSIONS.size())
+	entry["completed"] = previous + 1
+	entry.erase("capture_progress")
 	daily[date] = entry
+	var bonus: int = DAILY_SWEEP_BONUS if previous + 1 == total else 0
+	star_points = mini(Constellations.TOTAL, star_points + DAILY_STAR_POINTS + bonus)
 	_save_or_warn()
 
 
@@ -227,7 +299,8 @@ func _observe_run(score: int, hits: int, streak: int, combo: int, precision: flo
 
 func _observe_pair(palette: String, soundscape: String) -> void:
 	var sounds: Dictionary = _pairings.get(palette, {})
-	sounds[soundscape] = true
+	if soundscape != Constellations.REWARDS[Constellations.Shape.LYRE]:
+		sounds[soundscape] = true
 	_pairings[palette] = sounds
 	var unique_sounds: Dictionary = {}
 	var combinations: int = 0

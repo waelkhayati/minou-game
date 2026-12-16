@@ -1,6 +1,7 @@
 extends RefCounted
 
 const ICONS = {
+	"Close settings": preload("res://brand/ui_close.svg"),
 	"Settings": preload("res://brand/ui_settings.svg"),
 	"Pause": preload("res://brand/ui_pause.svg"),
 	"Back": preload("res://brand/ui_back.svg"),

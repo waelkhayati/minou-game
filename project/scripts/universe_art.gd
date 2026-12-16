@@ -4,6 +4,10 @@
 const CosmosPalette = preload("res://scripts/cosmos_palette.gd")
 const SEGMENTS: int = 220
 
+@export var corner_radius: float = 0.0
+
+var _galaxy: ColorRect
+var _palette: int
 var _record: Dictionary = {}
 var include_signature: bool
 var include_stats: bool
@@ -11,11 +15,32 @@ var include_stats: bool
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	resized.connect(queue_redraw)
+	_galaxy = ColorRect.new()
+	_galaxy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_galaxy.show_behind_parent = true
+	add_child(_galaxy)
+	_galaxy.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	resized.connect(_resize_art)
+	_update_galaxy()
 
 
 func set_record(record: Dictionary) -> void:
 	_record = record
+	_palette = maxi(0, CosmosPalette.NAMES.find(_record.get("palette", "")))
+	if is_node_ready():
+		_update_galaxy()
+	queue_redraw()
+
+
+func _update_galaxy() -> void:
+	_galaxy.visible = not _record.is_empty()
+	_galaxy.material = CosmosPalette.galaxy_material(_palette)
+	(_galaxy.material as ShaderMaterial).set_shader_parameter("corner_radius", corner_radius)
+	_resize_art()
+
+
+func _resize_art() -> void:
+	(_galaxy.material as ShaderMaterial).set_shader_parameter("viewport_size", size.max(Vector2.ONE))
 	queue_redraw()
 
 
@@ -23,17 +48,10 @@ func _draw() -> void:
 	if _record.is_empty() or size.x < 1.0 or size.y < 1.0:
 		return
 
-	var palette: int = maxi(0, CosmosPalette.NAMES.find(_record.get("palette", "")))
-	var colors: Array[Color] = CosmosPalette.wave_colors(palette)
+	var colors: Array[Color] = CosmosPalette.wave_colors(_palette)
 	var center: Vector2 = size * 0.5
 	var unit: float = minf(size.x, size.y) / 365.0
 	var radius: float = minf(size.x, size.y) * 0.36
-	draw_rect(Rect2(Vector2.ZERO, size), CosmosPalette.BACKGROUNDS[palette])
-	var tint: Color = CosmosPalette.TINTS[palette]
-	var span: float = size.length() * 0.5
-	for index in range(24, 0, -1):
-		var fraction: float = index / 24.0
-		draw_circle(center, span * fraction, Color(tint, 0.012 * (1.0 - fraction)), true, -1.0, true)
 	_draw_stars(unit)
 
 	var history: Array = _record.get("capture_history", [])
@@ -60,7 +78,7 @@ func _draw() -> void:
 	for dash in range(72):
 		var angle: float = TAU * dash / 72.0
 		draw_arc(center, radius * 1.24, angle, angle + TAU / 144.0, 3,
-			Color(CosmosPalette.ACCENTS[palette], 0.32), maxf(0.5, unit), true)
+			Color(CosmosPalette.ACCENTS[_palette], 0.32), maxf(0.5, unit), true)
 
 	if include_signature:
 		_draw_caption("M I N O U", size.y - 13.0 * unit, unit)
@@ -80,7 +98,8 @@ func _draw_stars(unit: float) -> void:
 		var y: float = float(state) / 2147483647.0
 		state = state * 16807 % 2147483647
 		var light: float = float(state) / 2147483647.0
-		var point: Vector2 = Vector2(x, y) * size
+		var inset: Vector2 = Vector2.ONE * corner_radius
+		var point: Vector2 = inset + Vector2(x, y) * (size - 2.0 * inset).max(Vector2.ZERO)
 		var color: Color = Color(0.72, 0.82, 1.0, 0.18 + light * 0.60)
 		if light > 0.94:
 			draw_circle(point, unit * 2.6, Color(color, 0.10), true, -1.0, true)

@@ -9,6 +9,7 @@ const STREAK_SCORE_STEP: float = 0.05
 const MAX_SCORED_STREAK: int = 20
 const LOSS_COOLDOWN_SECONDS: float = 0.8
 const STARTING_LIVES: int = 3
+const REGULAR_PACE: float = 1.20
 
 enum Phase { ACTIVE, COOLDOWN, FINISHED }
 enum Event { NONE, CAPTURE, PERFECT, MILESTONE, MISS, TIMEOUT }
@@ -162,6 +163,7 @@ func _begin_round(previous_count: int) -> void:
 func _generate_round(previous_count: int) -> WaveRound:
 	var generated: WaveRound = WaveRound.new()
 	generated.generate(hits, PRESET_TOLERANCES[preset], previous_count, _rng)
+	generated.apply_pace(REGULAR_PACE)
 	return generated
 
 

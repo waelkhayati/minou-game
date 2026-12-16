@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="192" viewBox="0 0 256 192">
   <!-- card -->
   <g transform="translate(0 0)">
-    <path d="M15 1H49L63 15V49L49 63H15L1 49V15Z" fill="#110d20" stroke="#836b50" stroke-width="1.4"/>
-    <path d="M16 4H48L60 16V48L48 60H16L4 48V16Z" fill="none" stroke="#836b50" opacity=".50" stroke-width=".8"/>
+    <path d="M15 1H49L63 15V49L49 63H15L1 49V15Z" fill="#0e0b23" stroke="#ba945d" stroke-width="1.4"/>
+    <path d="M16 4H48L60 16V48L48 60H16L4 48V16Z" fill="none" stroke="#e6bd7d" opacity=".64" stroke-width=".8"/>
     <g transform="translate(0 0)">
       <path d="M3 17V15L15 3H17" fill="none" stroke="#d3ac72" opacity=".72" stroke-width=".9"/>
       <path d="M9.0 6.8l2.2 2.2-2.2 2.2-2.2-2.2z" fill="#d3ac72"/>
@@ -22,7 +22,7 @@
   </g>
   <!-- button -->
   <g transform="translate(64 0)">
-    <path d="M10 1H54L63 10V54L54 63H10L1 54V10Z" fill="#181227" stroke="#836c55" stroke-width="1.1"/>
+    <path d="M10 1H54L63 10V54L54 63H10L1 54V10Z" fill="#17112c" stroke="#a78254" stroke-width="1.1"/>
     <g transform="translate(0 0)">
       <path d="M3 12V10L10 3H12" fill="none" stroke="#b38c58" opacity=".72" stroke-width=".9"/>
     </g>
@@ -86,7 +86,7 @@
   </g>
   <!-- primary -->
   <g transform="translate(64 64)">
-    <path d="M12 1H52L63 12V52L52 63H12L1 52V12Z" fill="#40294f" stroke="#e6bc7b" stroke-width="1.4"/>
+    <path d="M12 1H52L63 12V52L52 63H12L1 52V12Z" fill="#493324" stroke="#f0c984" stroke-width="1.4"/>
     <path d="M13 4H51L60 13V51L51 60H13L4 51V13Z" fill="none" stroke="#e6bc7b" opacity=".50" stroke-width=".8"/>
     <g transform="translate(0 0)">
       <path d="M3 14V12L12 3H14" fill="none" stroke="#ffe4b0" opacity=".72" stroke-width=".9"/>

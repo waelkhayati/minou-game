@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Texture2D" path="res://brand/astral_observatory.png" id="1"]
+
+[ext_resource type="Script" path="res://scripts/astral_backdrop.gd" id="2"]
 
 [node name="AstralBackdrop" type="ColorRect"]
 anchors_preset = 15
@@ -9,10 +11,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.028, 0.021, 0.054, 1)
+script = ExtResource("2")
 
 [node name="Observatory" type="TextureRect" parent="."]
-modulate = Color(0.76, 0.73, 1, 0.28)
+modulate = Color(0.76, 0.73, 1, 0.17)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

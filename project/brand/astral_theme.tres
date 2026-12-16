@@ -150,6 +150,7 @@ texture_margin_bottom = 14.0
 content_margin_bottom = 5.0
 
 [sub_resource type="StyleBoxTexture" id="gold_button"]
+modulate_color = Color(0.58, 0.53, 0.51, 1)
 texture = ExtResource("action_buttons")
 region_rect = Rect2(0, 0, 64, 64)
 texture_margin_left = 13.0
@@ -162,6 +163,7 @@ texture_margin_bottom = 13.0
 content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="gold_button_hover"]
+modulate_color = Color(0.73, 0.67, 0.63, 1)
 texture = ExtResource("action_buttons")
 region_rect = Rect2(64, 0, 64, 64)
 texture_margin_left = 13.0
@@ -174,6 +176,7 @@ texture_margin_bottom = 13.0
 content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="gold_button_pressed"]
+modulate_color = Color(0.49, 0.45, 0.43, 1)
 texture = ExtResource("action_buttons")
 region_rect = Rect2(128, 0, 64, 64)
 texture_margin_left = 13.0
@@ -186,6 +189,7 @@ texture_margin_bottom = 13.0
 content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="danger_button"]
+modulate_color = Color(0.58, 0.53, 0.51, 1)
 texture = ExtResource("action_buttons")
 region_rect = Rect2(0, 64, 64, 64)
 texture_margin_left = 13.0
@@ -198,6 +202,7 @@ texture_margin_bottom = 13.0
 content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="danger_button_hover"]
+modulate_color = Color(0.73, 0.67, 0.63, 1)
 texture = ExtResource("action_buttons")
 region_rect = Rect2(64, 64, 64, 64)
 texture_margin_left = 13.0
@@ -210,6 +215,7 @@ texture_margin_bottom = 13.0
 content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="danger_button_pressed"]
+modulate_color = Color(0.49, 0.45, 0.43, 1)
 texture = ExtResource("action_buttons")
 region_rect = Rect2(128, 64, 64, 64)
 texture_margin_left = 13.0

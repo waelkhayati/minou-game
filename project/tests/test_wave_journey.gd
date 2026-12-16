@@ -1,11 +1,13 @@
 extends SceneTree
 
+const WaveRound = preload("res://scripts/wave_round.gd")
 const WaveJourney = preload("res://scripts/wave_journey.gd")
 
 var failures: int = 0
 
 
 func _initialize() -> void:
+	_check_regular_pace()
 	var journey: WaveJourney = WaveJourney.new()
 	journey.begin(1314)
 	_check(journey.lives == 3 and journey.phase == WaveJourney.Phase.ACTIVE, "starts with three lives")
@@ -44,6 +46,27 @@ func _initialize() -> void:
 	if failures == 0:
 		print("PASS: captures, score, combo, lives, timeout, phone-seed regression, presets and Excellent combo")
 	quit(0 if failures == 0 else 1)
+
+
+func _check_regular_pace() -> void:
+	for preset: WaveJourney.Preset in [WaveJourney.Preset.CLASSIC, WaveJourney.Preset.EXPERT, WaveJourney.Preset.MASTER]:
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = 1314
+		var baseline: WaveRound = WaveRound.new()
+		baseline.generate(0, WaveJourney.PRESET_TOLERANCES[preset], 0, rng)
+		var journey: WaveJourney = WaveJourney.new()
+		journey.begin(1314, preset)
+		var faster: WaveRound = journey.round_data
+		_check(is_equal_approx(faster.deadline * 1.20, baseline.deadline)
+			and is_equal_approx(faster.window_duration * 1.20, baseline.window_duration),
+			"regular deadlines and windows run at 120 percent pace in every preset")
+		for index in range(baseline.meetings.size()):
+			_check(is_equal_approx(faster.meetings[index] * 1.20, baseline.meetings[index])
+				and is_zero_approx(faster.capture_ratio(faster.meetings[index])),
+				"accelerated meetings still align exactly")
+		var sample_time: float = baseline.meetings[0] - baseline.window_duration * 0.2
+		_check(is_equal_approx(faster.capture_ratio(sample_time / 1.20), baseline.capture_ratio(sample_time))
+			and faster.difficulty == baseline.difficulty, "time scaling preserves capture accuracy and score weighting")
 
 
 func _check_phone_seed_frequency_rejection() -> void:
